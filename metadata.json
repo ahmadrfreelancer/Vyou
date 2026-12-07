@@ -1,0 +1,6 @@
+{
+  "name": "vYou — Avatar-Based Freelance Marketplace",
+  "description": "Your Skills. Your Identity. Your Digital Presence. An independent freelance marketplace featuring custom digital avatars, verified skills, and reputation levels.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

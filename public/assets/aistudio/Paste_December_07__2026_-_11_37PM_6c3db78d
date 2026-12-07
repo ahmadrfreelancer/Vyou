@@ -1,0 +1,2403 @@
+# MASTER PROJECT PROMPT — vYou
+## A Modern Avatar-Based Freelance Marketplace
+### Complete MERN Application | Zero-Cost MVP | Premium SaaS Design | Deployment-Ready
+
+Act as a senior full-stack software architect, product designer, UI/UX engineer, backend engineer, database architect, security engineer, and experienced SaaS product developer.
+
+Your task is to design and develop a complete, professional, responsive, functional web application called **vYou**.
+
+Do not create merely a landing page, static prototype, or collection of disconnected dashboard screens.
+
+Build a real full-stack marketplace application with frontend, backend, database integration, authentication, authorization, file uploads, freelancer profiles, custom avatars, assessments, badges, levels, projects, proposals, messaging, reviews, and administration.
+
+The application must have a polished, production-minded architecture and be prepared for deployment using free-tier services.
+
+Read this entire specification before implementation.
+
+---
+
+# 1. PRODUCT OVERVIEW
+
+## Product Name
+
+**vYou**
+
+## Tagline
+
+**Your Skills. Your Identity. Your Digital Presence.**
+
+## Product Concept
+
+vYou is an independent freelance marketplace where every freelancer has a personalized digital avatar representing their professional identity.
+
+Unlike conventional freelance marketplaces that primarily display profile photographs, vYou introduces an original customizable cartoon-avatar system that gives every freelancer a recognizable digital identity.
+
+Freelancers can:
+
+- Create their personalized avatar.
+- Build their professional profile.
+- Verify their identity through the platform's verification process.
+- Demonstrate their skills through assessments.
+- Earn skill badges.
+- Progress through marketplace levels.
+- Showcase their portfolio.
+- Publish freelance services.
+- Discover projects.
+- Submit proposals.
+- Manage clients and project deliveries.
+- Build a professional reputation.
+
+Clients can:
+
+- Explore freelancers.
+- Compare their avatars, skills, badges, levels, ratings, and portfolios.
+- Publish projects.
+- Receive and compare proposals.
+- Hire freelancers.
+- Manage projects.
+- Review completed work.
+- Build professional relationships.
+
+Administrators manage users, identity submissions, avatar approvals, assessments, skills, badges, levels, marketplace activity, and moderation.
+
+## Core Differentiator
+
+The personalized avatar system must be treated as a major product feature, not an ordinary profile-picture upload.
+
+The same avatar should appear consistently throughout:
+
+- Landing page.
+- Freelancer discovery cards.
+- Freelancer profiles.
+- Dashboards.
+- Proposal comparisons.
+- Project workspaces.
+- Reviews.
+- Messaging interfaces.
+
+The platform's visual identity should make the avatar concept immediately recognizable.
+
+## Important Product Restrictions
+
+This is an independent freelance marketplace.
+
+Do not integrate Fiverr, Upwork, or another freelance marketplace.
+
+Do not scrape other marketplaces.
+
+Do not introduce AI chatbots, AI proposal generators, AI negotiation, AI matching, or paid AI inference APIs into the MVP.
+
+The first version must be a conventional, functional marketplace with a distinctive avatar, verification, skill-assessment, and reputation system.
+
+---
+
+# 2. NON-NEGOTIABLE DEVELOPMENT REQUIREMENTS
+
+1. Build a real application, not a visual mockup.
+2. Use a modular, maintainable architecture.
+3. Connect frontend functionality to real backend APIs.
+4. Persist application data in MongoDB.
+5. Implement authentication and role-based permissions.
+6. Implement server-side validation.
+7. Never trust frontend-supplied ratings, verification statuses, skill levels, or project completion states.
+8. Do not use hardcoded dashboard metrics.
+9. Do not create buttons that do nothing.
+10. Do not use placeholder content as a substitute for core functionality.
+11. Do not expose secrets or sensitive user information.
+12. Do not introduce paid dependencies.
+13. Do not claim a feature works unless it has actually been implemented and tested.
+14. Do not replace the avatar system with emoji or ordinary profile photographs.
+15. Do not sacrifice backend functionality for visual design.
+16. Do not create unnecessarily complicated architecture.
+17. Reuse components and shared utilities.
+18. Make the application responsive.
+19. Keep the application easy for a beginner developer to understand, maintain, and deploy.
+20. Preserve existing working code when continuing an existing implementation.
+
+---
+
+# 3. ZERO-COST TECHNOLOGY STACK
+
+Use the following stack.
+
+## Frontend
+
+- React.
+- Vite.
+- JavaScript or TypeScript.
+- Tailwind CSS.
+- shadcn/ui.
+- Lucide React icons.
+- React Router.
+- React Hook Form.
+- Zod.
+- TanStack Query.
+- CSS animations.
+- Motion for React where useful.
+
+## Backend
+
+- Node.js.
+- Express.js.
+- MongoDB.
+- Mongoose.
+- bcrypt for password hashing.
+- JWT authentication through secure HTTP-only cookies.
+- Zod or another maintained validation solution.
+- Multer or an equivalent secure upload-handling approach where needed.
+
+## Database
+
+MongoDB Atlas Free Cluster.
+
+## Avatar System
+
+Custom original SVG components rendered through React.
+
+No external avatar-generation API.
+
+## Portfolio File Storage
+
+Vercel Blob, using its available free-tier allowance.
+
+## Source Control
+
+GitHub.
+
+## Deployment Targets
+
+- Frontend: Vercel Hobby.
+- Backend: Render Free Web Service.
+- Database: MongoDB Atlas Free Cluster.
+- File storage: Vercel Blob Hobby.
+
+## Cost Rules
+
+The MVP must operate using free-tier allowances.
+
+Services with free usage thresholds are acceptable.
+
+However:
+
+- Do not enable automatic paid overages.
+- Do not introduce mandatory paid subscriptions.
+- Do not use paid APIs.
+- Do not use paid templates.
+- Do not use premium component libraries.
+- Do not use paid avatar APIs.
+- Do not use paid image-generation APIs.
+- Do not require paid email delivery.
+- Do not require a credit card for a core feature.
+- Do not introduce a paid dependency just to make a demo work.
+
+Check the actual availability and limits of each service before implementation. Do not assume that a free trial is a permanent free tier.
+
+If a free-tier service cannot support a particular feature, provide a sensible alternative and document the limitation.
+
+### Important hosting restrictions
+
+Vercel Hobby is intended for personal, non-commercial projects. Document that limitation clearly. It may be appropriate for the academic MVP and personal demonstration, but not a commercial vYou launch without an appropriate hosting plan.
+
+Render's free backend can sleep after inactivity. Design the application to handle cold starts gracefully.
+
+MongoDB Atlas Free has storage and operational limits. Avoid unnecessary data duplication.
+
+---
+
+# 4. BRAND IDENTITY AND DESIGN SYSTEM
+
+The visual design is extremely important.
+
+vYou should feel like a polished, modern SaaS startup—not a generic AI-generated dashboard.
+
+Take inspiration from the visual quality of:
+
+- Linear.
+- Stripe.
+- Framer.
+- Vercel.
+- Notion.
+
+Do not copy their layouts. Establish an original vYou identity.
+
+## Brand Colors
+
+| Name | Hex |
+|---|---|
+| Primary Indigo | #5146E5 |
+| Indigo Hover | #4035C9 |
+| Soft Lavender | #EEEDFF |
+| Main Text | #17152F |
+| Secondary Text | #73778A |
+| Background | #FFFFFF |
+| Light Section | #F8F9FC |
+| Border | #E7E9F0 |
+| Success | #159B72 |
+| Warning | #E9A23B |
+| Error | #DC5353 |
+| Information | #3478D4 |
+
+Use Inter typography.
+
+## Visual Direction
+
+Use:
+
+- Modern SaaS layouts.
+- Controlled glassmorphism.
+- Soft gradients.
+- Translucent cards.
+- Subtle background blur.
+- Thin borders.
+- Elegant shadows.
+- Clear typography.
+- Rounded corners.
+- Consistent spacing.
+- Premium-looking buttons.
+- Beautiful empty states.
+- Polished loading states.
+- Smooth hover transitions.
+- Carefully designed responsive layouts.
+
+Avoid:
+
+- Excessive gradients.
+- Excessive glass effects.
+- Neon colors.
+- Heavy shadows.
+- Excessive rounded cards.
+- Random decorative elements.
+- Too many animations.
+- Low-contrast text.
+- Inconsistent spacing.
+- Generic dashboard templates.
+
+Use an 8px spacing system.
+
+Create a reusable design system with:
+
+- Buttons.
+- Inputs.
+- Selects.
+- Dialogs.
+- Dropdowns.
+- Cards.
+- Badges.
+- Tabs.
+- Tooltips.
+- Avatars.
+- Navigation.
+- Sidebar.
+- Tables.
+- Toast notifications.
+- Confirmation dialogs.
+- Loading skeletons.
+- Empty states.
+
+All components should use consistent variants, spacing, borders, typography, and interaction states.
+
+---
+
+# 5. LANDING PAGE — THE MAIN PRODUCT SHOWCASE
+
+The landing page must immediately communicate what vYou is.
+
+It should be visually impressive, modern, and memorable.
+
+The personalized avatar must be the central visual element.
+
+## Navigation
+
+Create a premium navigation bar with:
+
+- vYou logo.
+- Home.
+- Explore Freelancers.
+- How It Works.
+- About.
+- Login.
+- Sign Up.
+
+Use a clean sticky navigation bar with subtle glass effects where appropriate.
+
+## Hero Section
+
+Headline:
+
+**Your Skills. Your Identity. Your Digital Presence.**
+
+Supporting text:
+
+"Meet a freelance marketplace where your skills have a face. Build your personalized digital avatar, showcase verified expertise, and connect with clients through a marketplace designed around your professional identity."
+
+Primary CTA:
+
+**Explore Freelancers**
+
+Secondary CTA:
+
+**Create Your Avatar**
+
+## Hero Visual
+
+Create an exceptional hero composition.
+
+Include:
+
+- One large, attractive original cartoon freelancer avatar.
+- Floating freelancer profile cards.
+- Skill badges.
+- Level indicators.
+- Rating indicators.
+- Verification indicators.
+- Completed-project information.
+- Soft background gradient orbs.
+- Floating UI elements.
+- Subtle animation.
+
+The main avatar must use the actual vYou SVG avatar system.
+
+Do not substitute stock photographs for the central product concept.
+
+## Landing Page Sections
+
+Create the following sections:
+
+1. Navigation.
+2. Hero section.
+3. Interactive avatar showcase.
+4. "More Than a Profile Picture" section.
+5. How vYou Works.
+6. Freelancer discovery showcase.
+7. Skills and badges section.
+8. Freelancer levels section.
+9. Benefits for freelancers.
+10. Benefits for clients.
+11. Trust and verification section.
+12. Final CTA.
+13. Footer.
+
+### How It Works
+
+Step 1: Create Your Identity.
+
+Step 2: Verify Your Skills.
+
+Step 3: Connect With Clients.
+
+### Freelancer Showcase
+
+Display attractive freelancer cards with:
+
+- Original avatar.
+- Name.
+- Professional title.
+- Skill badges.
+- Level.
+- Rating.
+- Completed projects.
+- Starting price.
+
+Fetch real data when available.
+
+Do not invent statistics, ratings, testimonials, or user counts.
+
+If the database is empty, use a clearly labelled demo-data seed for the development environment.
+
+## Landing Page Animations
+
+Use:
+
+- Gentle floating avatar animation.
+- Staggered profile-card entrance.
+- Subtle gradient movement.
+- Smooth scrolling.
+- Section reveal animations.
+- Button hover transitions.
+- Card hover lift.
+- Badge appearance animations.
+- Subtle parallax only if performance remains good.
+
+Respect `prefers-reduced-motion`.
+
+The landing page must remain fast on lower-end devices.
+
+---
+
+# 6. USER ROLES AND PERMISSIONS
+
+Implement three roles:
+
+1. Freelancer.
+2. Client.
+3. Administrator.
+
+Use backend role-based authorization.
+
+Hiding a frontend button is not sufficient security.
+
+Verify ownership and permissions for every protected operation.
+
+## Freelancer
+
+Can:
+
+- Manage their account.
+- Create their profile.
+- Customize their avatar.
+- Submit avatar for approval.
+- Submit identity information.
+- Manage skills.
+- Take assessments.
+- Earn badges.
+- Progress through levels.
+- Manage portfolio.
+- Publish services.
+- Explore projects.
+- Submit proposals.
+- Manage hired projects.
+- Submit deliverables.
+- Communicate with clients.
+- Receive reviews.
+- View notifications.
+
+## Client
+
+Can:
+
+- Manage account.
+- Manage client profile.
+- Explore freelancers.
+- Filter freelancers.
+- Save freelancers.
+- View freelancer profiles.
+- Publish projects.
+- Receive proposals.
+- Compare proposals.
+- Hire freelancers.
+- Manage projects.
+- Approve deliverables.
+- Request revisions.
+- Review completed work.
+- Communicate with freelancers.
+
+## Administrator
+
+Can:
+
+- View platform analytics.
+- Manage users.
+- Review identity verification submissions.
+- Review avatar submissions.
+- Manage categories.
+- Manage skills.
+- Manage assessments.
+- Manage question banks.
+- Review practical assessments if introduced later.
+- Manage skill badges.
+- Configure freelancer levels.
+- Moderate projects.
+- Moderate reviews.
+- Manage reports.
+- Suspend or reactivate users.
+- Review admin audit logs.
+- Manage application settings.
+
+Admin registration must not be public.
+
+Create the initial admin through a secure seed or protected setup process.
+
+---
+
+# 7. AUTHENTICATION AND REGISTRATION
+
+Implement:
+
+- Registration.
+- Login.
+- Logout.
+- Forgot password.
+- Reset password.
+- Session handling.
+- Protected routes.
+- Role-based routes.
+
+Registration fields:
+
+- Full name.
+- Username.
+- Email.
+- Password.
+- Confirm password.
+- Account type: Freelancer or Client.
+- Terms acceptance.
+
+Requirements:
+
+- Password hashing with bcrypt.
+- Secure HTTP-only cookies.
+- Secure cookie settings in production.
+- Rate limiting.
+- Server-side validation.
+- Unique email and username.
+- Proper error messages.
+- Secure password-reset token handling.
+
+Do not store JWTs in localStorage.
+
+Do not require email delivery for the basic registration and login workflow.
+
+Email verification and password-reset email delivery can be optional until a genuinely free provider is configured.
+
+The application must remain usable without email API credentials.
+
+---
+
+# 8. FREELANCER ONBOARDING
+
+Create a guided onboarding experience.
+
+Steps:
+
+1. Welcome.
+2. Personal information.
+3. Professional category.
+4. Identity verification.
+5. Avatar creation.
+6. Skills selection.
+7. Skill assessments.
+8. Portfolio.
+9. Professional bio.
+10. Profile preview.
+11. Completion.
+
+Allow users to save progress and return later.
+
+Display an onboarding progress indicator.
+
+Do not force every optional profile field to be completed before users can save progress.
+
+---
+
+# 9. CORE FEATURE — CUSTOM SVG AVATAR CREATOR
+
+This is one of the most important parts of vYou.
+
+The avatar creator must be professionally engineered.
+
+Do not create a collection of random cartoon images.
+
+Do not use emoji.
+
+Do not use external avatar-generation APIs.
+
+Do not copy proprietary Bitmoji artwork.
+
+Build an original, consistent, customizable cartoon-character system using React and SVG.
+
+## Architecture
+
+Create a reusable `AvatarRenderer` component.
+
+Suggested structure:
+
+```text
+src/
+  components/
+    avatar/
+      AvatarRenderer.jsx
+      AvatarCreator.jsx
+      AvatarPreview.jsx
+      AvatarFallback.jsx
+      AvatarLayers/
+        BackgroundLayer.jsx
+        HairBackLayer.jsx
+        NeckLayer.jsx
+        BodyLayer.jsx
+        ClothingLayer.jsx
+        EarLayer.jsx
+        FaceLayer.jsx
+        EyeLayer.jsx
+        EyebrowLayer.jsx
+        NoseLayer.jsx
+        MouthLayer.jsx
+        FacialHairLayer.jsx
+        HairFrontLayer.jsx
+        AccessoryLayer.jsx
+      avatarConfig.js
+      avatarOptions.js
+      avatarValidation.js
+      avatarPresets.js
+```
+
+You may adjust this architecture while preserving modularity.
+
+## A. Initial Avatar Library
+
+Build the following initial options.
+
+### Face Shapes — 7
+
+1. Round.
+2. Oval.
+3. Square.
+4. Heart.
+5. Diamond.
+6. Oblong.
+7. Soft-square.
+
+Each face shape must have its own properly designed SVG geometry.
+
+All face shapes must use consistent facial-feature anchors.
+
+Switching face shapes must not cause eyes, eyebrows, nose, or mouth to move incorrectly.
+
+### Skin Tones — 6
+
+Provide six natural, visually distinct skin-tone options.
+
+Organize them into three tone families with two shades per family.
+
+### Hairstyles — 10
+
+1. Short classic.
+2. Side-part.
+3. Modern fade.
+4. Curly short.
+5. Wavy medium.
+6. Long straight.
+7. Long wavy.
+8. Bun.
+9. Textured crop.
+10. Professional swept-back.
+
+### Hair Colors — 5
+
+- Black.
+- Dark brown.
+- Brown.
+- Blonde.
+- Auburn.
+
+### Outfits — 10
+
+1. Classic T-shirt.
+2. Hoodie.
+3. Crewneck sweatshirt.
+4. Professional blazer.
+5. Collared shirt.
+6. Polo shirt.
+7. Cardigan.
+8. Denim jacket.
+9. Casual sweater.
+10. Zip-up hoodie.
+
+Every outfit must be a genuinely distinct SVG design.
+
+Do not create ten identical shirts with different colors.
+
+Provide appropriate color variations for each outfit.
+
+### Eye Styles — 5
+
+Five distinct eye designs.
+
+### Eyebrow Styles — 4
+
+Four distinct eyebrow designs.
+
+### Nose Styles — 4
+
+Four nose variants.
+
+### Mouth and Expressions — 5
+
+1. Friendly smile.
+2. Neutral.
+3. Confident smile.
+4. Laughing.
+5. Subtle smile.
+
+### Facial Hair — 5
+
+1. Clean shaven.
+2. Mustache.
+3. Light stubble.
+4. Short beard.
+5. Full beard.
+
+### Accessories
+
+Include:
+
+- Regular glasses.
+- Round glasses.
+- Sunglasses.
+- Earrings.
+- Cap.
+- Headphones.
+- Additional simple professional accessories.
+
+All options must be real, implemented, and selectable.
+
+## B. Avatar Configuration
+
+Store the avatar as structured configuration in MongoDB.
+
+Example:
+
+```json
+{
+  "version": 1,
+  "faceShape": "oval",
+  "skinTone": "medium",
+  "eyes": "friendly",
+  "eyebrows": "natural",
+  "nose": "small",
+  "mouth": "smile",
+  "hairStyle": "shortClassic",
+  "hairColor": "darkBrown",
+  "facialHair": "shortBeard",
+  "clothing": "hoodie",
+  "clothingColor": "indigo",
+  "accessory": "none",
+  "background": "softLavender"
+}
+```
+
+Use predefined option identifiers.
+
+Never allow arbitrary SVG markup from users.
+
+Validate all configuration data.
+
+Unknown or missing values must safely fall back to valid defaults.
+
+## C. SVG Geometry and Layering
+
+Use a consistent SVG viewBox and coordinate system.
+
+Establish shared geometry and alignment anchors.
+
+Suggested layer order:
+
+1. Background.
+2. Hair behind head.
+3. Neck.
+4. Body.
+5. Clothing.
+6. Ears.
+7. Face.
+8. Eyes.
+9. Eyebrows.
+10. Nose.
+11. Mouth.
+12. Facial hair.
+13. Hair in front.
+14. Accessories.
+
+Adjust layering where necessary for specific hairstyles and accessories.
+
+Use clean Bézier curves, smooth paths, consistent outlines, and appropriate colors.
+
+Avoid:
+
+- Jagged edges.
+- Broken paths.
+- Misaligned facial features.
+- Hair clipping through the face.
+- Accessories floating away.
+- Clothing overlapping the neck incorrectly.
+- Inconsistent head and body proportions.
+- Unnatural facial expressions.
+
+Changing one customization option must not unexpectedly change unrelated options.
+
+## D. Avatar Editor Interface
+
+Desktop layout:
+
+**Left panel:**
+- Category navigation.
+- Option thumbnails.
+- Color selectors.
+- Selected states.
+
+**Center panel:**
+- Large live avatar preview.
+- Smooth preview updates.
+- Background customization.
+
+**Right panel or toolbar:**
+- Save Draft.
+- Reset.
+- Randomize.
+- Preview Profile.
+- Submit for Approval.
+
+Mobile layout:
+
+- Compact category tabs.
+- Visible avatar preview.
+- Scrollable option selector.
+- Accessible controls.
+
+## E. Avatar Presets
+
+Create at least eight attractive, distinct starter presets.
+
+All presets must use the actual SVG library and remain fully customizable.
+
+The randomize function must only generate valid configurations.
+
+## F. Avatar Persistence and Approval
+
+Store:
+
+- userId.
+- avatarConfig.
+- avatarVersion.
+- status.
+- createdAt.
+- updatedAt.
+- reviewedAt.
+- rejectionReason.
+
+Statuses:
+
+- Not Started.
+- Draft.
+- Pending.
+- Approved.
+- Rejected.
+
+Support:
+
+- Save draft.
+- Load avatar.
+- Edit avatar.
+- Submit for approval.
+- Admin approve.
+- Admin reject with reason.
+- Resubmit.
+
+## G. Consistent Rendering
+
+Use exactly the same `AvatarRenderer` throughout the application.
+
+The avatar must render consistently on:
+
+- Landing page.
+- Freelancer cards.
+- Public profiles.
+- Dashboards.
+- Proposals.
+- Project workspaces.
+- Reviews.
+- Messaging interfaces.
+
+## H. Avatar Quality Testing
+
+Create a visual test gallery displaying every face shape, hairstyle, and outfit.
+
+Test:
+
+- All seven face shapes.
+- All six skin tones.
+- All ten hairstyles.
+- All ten outfits.
+- All facial-feature variants.
+- All supported accessories.
+- All eight presets.
+- Save and reload.
+- Invalid configurations.
+- Mobile preview.
+- Small marketplace cards.
+- Large profile display.
+
+Use automated tests for configuration validation, fallback behavior, and persistence.
+
+Manually inspect the actual rendered SVG output.
+
+Do not declare this feature complete simply because the component compiles.
+
+---
+
+# 10. IDENTITY VERIFICATION
+
+Implement a manual identity-verification workflow.
+
+Fields:
+
+- Legal name.
+- Country.
+- Document type.
+- Document submission.
+- Additional required information.
+
+Statuses:
+
+- Not Submitted.
+- Pending.
+- Approved.
+- Rejected.
+- Resubmission Required.
+
+Admin must review submissions.
+
+Do not claim automated identity verification.
+
+Identity documents must not be exposed through public profile URLs.
+
+Use private, secure storage and restrict access to authorized reviewers.
+
+## Optional Persona Integration
+
+Persona may be explored through its sandbox for development and testing.
+
+However:
+
+- Do not make Persona mandatory.
+- Do not represent sandbox outcomes as real identity verification.
+- Do not require a paid production Persona account.
+- Keep the manual verification workflow functional independently.
+
+---
+
+# 11. SKILLS AND PRELOADED ASSESSMENTS
+
+Create seven actual assessment categories.
+
+1. WordPress Development.
+2. Graphic Design.
+3. Video Editing.
+4. Frontend Web Development.
+5. Search Engine Optimization.
+6. Social Media Marketing.
+7. UI/UX Design.
+
+## Initial Question Bank
+
+Create ten genuine MCQs per category.
+
+Total: 70 complete questions.
+
+Each question must have:
+
+- Question text.
+- Four answer choices.
+- Correct answer.
+- Explanation.
+- Difficulty.
+- Topic.
+- Assessment version.
+
+Questions must be accurate, practical, and relevant to freelance work.
+
+Do not generate duplicates.
+
+Do not create ambiguous questions.
+
+## Topic Coverage
+
+WordPress:
+Themes, plugins, Elementor, WooCommerce, hosting, security, performance, backups, architecture, custom post types.
+
+Graphic Design:
+Typography, color theory, layout, branding, logo design, RGB, CMYK, vector formats, raster formats, resolution.
+
+Video Editing:
+Timeline, trimming, transitions, frame rate, resolution, audio, color correction, keyframes, export formats, workflow.
+
+Frontend:
+HTML, CSS, JavaScript, DOM, responsive design, Flexbox, Grid, events, accessibility, browser fundamentals.
+
+SEO:
+Keyword research, search intent, on-page SEO, technical SEO, crawling, indexing, metadata, internal links, structured data, performance.
+
+Social Media Marketing:
+Content strategy, audience research, engagement, content calendars, campaigns, organic reach, paid campaigns, analytics, conversion tracking, reporting.
+
+UI/UX:
+User research, personas, user journeys, wireframes, prototypes, design systems, accessibility, usability testing, information architecture, interaction design.
+
+## Assessment Rules
+
+- Ten questions per attempt.
+- Fifteen-minute time limit.
+- Randomized question order.
+- Randomized answer order.
+- Progress indicator.
+- Remaining time.
+- Review before submission.
+- Automatic submission at timeout.
+- Backend scoring.
+- Explanation after submission.
+- Attempt history.
+- Configurable retake rules.
+
+Scoring:
+
+- Below 60%: Not Passed.
+- 60–74%: Intermediate.
+- 75–89%: Advanced.
+- 90–100%: Expert.
+
+Administrators can configure thresholds.
+
+Never expose correct answers before submission.
+
+Never trust client-side scores.
+
+These are vYou assessments, not externally accredited certifications.
+
+## Skill Badges
+
+Examples:
+
+- WordPress — Expert.
+- Graphic Design — Advanced.
+- Video Editing — Intermediate.
+- SEO — Advanced.
+- UI/UX — Expert.
+
+Badges should be assigned by backend logic based on valid assessment results.
+
+---
+
+# 12. FREELANCER LEVEL SYSTEM
+
+Levels are separate from skill badges.
+
+Skill badges demonstrate competence in specific skills.
+
+Levels represent accumulated marketplace experience and reliability.
+
+Initial configurable levels:
+
+| Level | Name | Completed Projects | Minimum Rating |
+|---|---|---:|---:|
+| 1 | Verified Starter | Eligibility requirements | Not required |
+| 2 | Experienced Freelancer | 10 | 4.0 |
+| 3 | Professional | 25 | 4.5 |
+| 4 | Expert | 50 | 4.7 |
+| 5 | Elite | 100 | 4.8 |
+
+Level 1 eligibility:
+
+- Account approved.
+- Avatar approved.
+- At least one basic skill assessment passed.
+- Freelancer profile activated.
+
+All thresholds must be configurable by administrators.
+
+Only valid completed and client-approved projects count.
+
+Do not count cancelled projects.
+
+Do not count duplicate project completions.
+
+Recalculate levels using backend rules.
+
+Maintain level history.
+
+Display:
+
+- Current level.
+- Progress toward next level.
+- Completed projects.
+- Rating requirement.
+- Remaining requirements.
+
+Never let users assign themselves levels.
+
+---
+
+# 13. FREELANCER PROFILE
+
+Build a comprehensive freelancer profile.
+
+Fields:
+
+- Full name.
+- Username.
+- Professional title.
+- Biography.
+- Country.
+- City.
+- Industry.
+- Professional category.
+- Skills.
+- Experience.
+- Languages.
+- Avatar.
+- Level.
+- Skill badges.
+- Portfolio.
+- Services.
+- Availability.
+- Social links.
+- Rating.
+- Completed projects.
+
+Public profile should include:
+
+- Avatar and professional identity.
+- Name and title.
+- Level.
+- Verification status.
+- Skill badges.
+- About section.
+- Skills.
+- Portfolio.
+- Services.
+- Reviews.
+- Completed-project history.
+
+Do not expose private information.
+
+---
+
+# 14. PORTFOLIO MANAGEMENT AND UPLOADS
+
+Allow freelancers to add professional portfolio items.
+
+Each portfolio entry should support:
+
+- Title.
+- Description.
+- Category.
+- Associated skills.
+- Thumbnail.
+- Images.
+- PDF attachment.
+- External project URL.
+- External video URL.
+- Project date.
+
+## Initial Upload Policy
+
+- Global MVP portfolio storage budget: 510 MB.
+- Maximum individual uploaded file: 10 MB.
+- Maximum 20 portfolio entries per freelancer.
+- Supported formats: JPG, JPEG, PNG, WebP, PDF.
+- Video: external YouTube/Vimeo links initially.
+
+These limits must be configurable.
+
+Use Vercel Blob.
+
+Store file metadata and URLs in MongoDB.
+
+The backend must enforce upload limits.
+
+Create:
+
+- Drag-and-drop upload.
+- Browse files.
+- File preview.
+- Upload progress.
+- Upload errors.
+- File-size validation.
+- File-type validation.
+- Storage usage.
+- Delete confirmation.
+
+Validate ownership before deleting a file.
+
+Never expose storage credentials in frontend code.
+
+Do not use public portfolio storage for identity documents.
+
+If the Blob service is not configured, the rest of the marketplace must remain functional.
+
+---
+
+# 15. FREELANCER SERVICES
+
+Allow freelancers to create and publish services.
+
+Fields:
+
+- Service title.
+- Category.
+- Description.
+- Skills.
+- Thumbnail.
+- Basic package.
+- Standard package.
+- Premium package.
+- Price.
+- Delivery time.
+- Revisions.
+- Deliverables.
+- Requirements.
+- Add-ons.
+- FAQs.
+
+Support:
+
+- Create.
+- Edit.
+- Delete.
+- Publish.
+- Unpublish.
+- Preview.
+
+Services must appear on freelancer public profiles.
+
+---
+
+# 16. FREELANCER DISCOVERY
+
+Create `/explore`.
+
+Display attractive freelancer cards.
+
+Each card must include:
+
+- Original avatar.
+- Name.
+- Professional title.
+- Level.
+- Skill badges.
+- Rating.
+- Review count.
+- Completed projects.
+- Starting price.
+- Country.
+- View Profile button.
+- Save Freelancer button.
+
+Filters:
+
+- Category.
+- Skill.
+- Level.
+- Rating.
+- Price.
+- Country.
+- Availability.
+- Identity verification.
+- Skill verification.
+
+Search by:
+
+- Name.
+- Username.
+- Title.
+- Skill.
+- Category.
+
+Sorting:
+
+- Highest rated.
+- Most completed projects.
+- Newest.
+- Lowest price.
+
+Implement server-side search, filtering, sorting, and pagination.
+
+---
+
+# 17. CLIENT PROFILES
+
+Client profile fields:
+
+- Company or personal name.
+- Profile image or avatar.
+- Description.
+- Country.
+- City.
+- Industry.
+- Website.
+- Contact preferences.
+
+Create a client dashboard with:
+
+- Overview.
+- Explore Freelancers.
+- Saved Freelancers.
+- Post Project.
+- My Projects.
+- Proposals.
+- Hired Freelancers.
+- Messages.
+- Reviews.
+- Notifications.
+- Settings.
+
+---
+
+# 18. PROJECT PUBLISHING
+
+Clients can publish projects.
+
+Fields:
+
+- Title.
+- Category.
+- Description.
+- Required skills.
+- Fixed or hourly budget.
+- Minimum budget.
+- Maximum budget.
+- Currency.
+- Deadline.
+- Required experience.
+- Attachments.
+- Visibility.
+
+Statuses:
+
+- Draft.
+- Published.
+- In Progress.
+- Completed.
+- Cancelled.
+- Closed.
+
+Validate all budget and project information on the backend.
+
+---
+
+# 19. PROPOSALS AND HIRING
+
+Freelancers can submit proposals.
+
+Fields:
+
+- Cover letter.
+- Proposed price.
+- Delivery time.
+- Relevant portfolio items.
+- Additional notes.
+
+Statuses:
+
+- Submitted.
+- Under Review.
+- Shortlisted.
+- Accepted.
+- Rejected.
+- Withdrawn.
+
+Prevent duplicate active proposals where appropriate.
+
+Clients can compare proposals based on:
+
+- Freelancer avatar.
+- Name.
+- Level.
+- Skill badges.
+- Rating.
+- Portfolio.
+- Proposed price.
+- Delivery time.
+- Cover letter.
+
+When a client accepts a proposal, create the appropriate project contract or hire record.
+
+Do not automatically transfer money or claim that escrow exists.
+
+---
+
+# 20. PROJECT WORKSPACE AND DELIVERY
+
+Create a workspace for every active hire.
+
+Display:
+
+- Project details.
+- Client.
+- Freelancer.
+- Budget.
+- Deadline.
+- Status.
+- Milestones where enabled.
+- Deliverables.
+- Files.
+- Messages.
+
+Workflow:
+
+1. Proposal accepted.
+2. Project becomes active.
+3. Freelancer works.
+4. Freelancer submits deliverables.
+5. Client reviews.
+6. Client approves or requests revision.
+7. Freelancer resubmits if required.
+8. Project is completed.
+9. Both sides can review.
+
+Statuses:
+
+- Active.
+- Submitted.
+- Revision Requested.
+- Completed.
+- Cancelled.
+- Disputed.
+
+Only the authorized client can approve delivery.
+
+Do not claim payment or escrow functionality unless it is actually implemented.
+
+---
+
+# 21. MESSAGING
+
+Implement user-to-user messaging.
+
+Requirements:
+
+- Conversation list.
+- Conversation history.
+- Text messages.
+- Timestamps.
+- Read/unread state.
+- Unread count.
+- Basic attachments only if secure storage is configured.
+
+Only eligible project participants or otherwise authorized users can access conversations.
+
+Use Socket.IO if practical and compatible with the selected hosting arrangement.
+
+Otherwise implement reliable API polling.
+
+---
+
+# 22. REVIEWS AND RATINGS
+
+Allow clients and freelancers to review each other after completed projects.
+
+Review criteria:
+
+- Work quality.
+- Communication.
+- Timely delivery.
+- Professionalism.
+- Overall rating.
+
+Requirements:
+
+- Five-star rating.
+- Written review.
+- One review per participant per project.
+- No self-reviews.
+- Only completed projects can be reviewed.
+- Backend-calculated average rating.
+- Review reporting.
+- Admin moderation.
+
+Do not trust client-supplied average ratings.
+
+---
+
+# 23. NOTIFICATIONS
+
+Create database-backed notifications.
+
+Events include:
+
+- Identity submission.
+- Identity approval.
+- Avatar submission.
+- Avatar approval.
+- Avatar rejection.
+- Assessment completion.
+- Badge earned.
+- Level upgrade.
+- New proposal.
+- Proposal acceptance.
+- Proposal rejection.
+- Project update.
+- Deliverable submission.
+- Revision request.
+- Project completion.
+- New message.
+- New review.
+
+Implement:
+
+- Notification list.
+- Unread indicator.
+- Mark as read.
+- Mark all as read.
+- Notification timestamps.
+
+---
+
+# 24. FREELANCER DASHBOARD
+
+Sidebar:
+
+- Overview.
+- My Profile.
+- My Avatar.
+- My Skills.
+- My Assessments.
+- My Badges.
+- My Level.
+- Portfolio.
+- My Services.
+- Projects.
+- Proposals.
+- Messages.
+- Reviews.
+- Notifications.
+- Settings.
+
+Dashboard widgets:
+
+- Avatar.
+- Profile completion.
+- Current level.
+- Level progress.
+- Skill badges.
+- Active projects.
+- Completed projects.
+- Rating.
+- Proposal statistics.
+- Recent activity.
+
+All dashboard data must come from the database.
+
+---
+
+# 25. CLIENT DASHBOARD
+
+Sidebar:
+
+- Overview.
+- Explore Freelancers.
+- Saved Freelancers.
+- Post Project.
+- My Projects.
+- Proposals.
+- Hired Freelancers.
+- Messages.
+- Reviews.
+- Notifications.
+- Settings.
+
+Dashboard widgets:
+
+- Active projects.
+- Published projects.
+- Received proposals.
+- Hired freelancers.
+- Completed projects.
+- Recent activity.
+
+All values must be calculated from actual database records.
+
+---
+
+# 26. ADMIN DASHBOARD
+
+Create a separate protected administration area.
+
+Sidebar:
+
+- Overview.
+- Users.
+- Freelancers.
+- Clients.
+- Identity Verification.
+- Avatar Approvals.
+- Categories.
+- Skills.
+- Assessments.
+- Question Bank.
+- Assessment Attempts.
+- Skill Badges.
+- Freelancer Levels.
+- Projects.
+- Proposals.
+- Reviews.
+- Reports.
+- Notifications.
+- Settings.
+- Audit Logs.
+
+## Admin capabilities
+
+### User Management
+
+- Search users.
+- View users.
+- Suspend users.
+- Reactivate users.
+- Review user activity.
+
+### Identity Verification
+
+- Review submissions.
+- Approve.
+- Reject.
+- Request resubmission.
+- Add private notes.
+
+### Avatar Approval
+
+- Preview avatar.
+- Approve.
+- Reject.
+- Provide rejection reason.
+- Review resubmission.
+
+### Assessments
+
+- Manage categories.
+- Create questions.
+- Edit questions.
+- Delete questions.
+- Set difficulty.
+- Configure scoring thresholds.
+- Review attempts.
+
+### Badge Management
+
+- Configure badges.
+- Configure eligibility.
+- Review badge assignment.
+
+### Level Management
+
+- Configure project thresholds.
+- Configure rating thresholds.
+- Review level progression.
+
+### Moderation
+
+- Review reports.
+- Moderate projects.
+- Moderate reviews.
+- Suspend accounts when justified.
+
+### Audit Logs
+
+Record sensitive admin actions.
+
+---
+
+# 27. APPLICATION PAGES AND ROUTES
+
+Public:
+
+- `/`
+- `/explore`
+- `/freelancer/:username`
+- `/how-it-works`
+- `/about`
+- `/login`
+- `/register`
+
+Authentication:
+
+- `/forgot-password`
+- `/reset-password`
+
+Freelancer:
+
+- `/freelancer/onboarding`
+- `/freelancer/dashboard`
+- `/freelancer/profile`
+- `/freelancer/avatar`
+- `/freelancer/skills`
+- `/freelancer/assessments`
+- `/freelancer/badges`
+- `/freelancer/level`
+- `/freelancer/portfolio`
+- `/freelancer/services`
+- `/freelancer/projects`
+- `/freelancer/proposals`
+- `/freelancer/messages`
+- `/freelancer/reviews`
+- `/freelancer/notifications`
+- `/freelancer/settings`
+
+Client:
+
+- `/client/dashboard`
+- `/client/profile`
+- `/client/explore`
+- `/client/saved`
+- `/client/projects`
+- `/client/projects/create`
+- `/client/proposals`
+- `/client/hired`
+- `/client/messages`
+- `/client/reviews`
+- `/client/notifications`
+- `/client/settings`
+
+Admin:
+
+- `/admin`
+- `/admin/users`
+- `/admin/verification`
+- `/admin/avatars`
+- `/admin/categories`
+- `/admin/skills`
+- `/admin/assessments`
+- `/admin/questions`
+- `/admin/badges`
+- `/admin/levels`
+- `/admin/projects`
+- `/admin/reviews`
+- `/admin/reports`
+- `/admin/audit-logs`
+- `/admin/settings`
+
+Use protected route groups and role-aware layouts.
+
+---
+
+# 28. DATABASE ARCHITECTURE
+
+Use MongoDB with Mongoose.
+
+Create suitable schemas and relationships for:
+
+1. Users.
+2. FreelancerProfiles.
+3. ClientProfiles.
+4. Avatars.
+5. IdentityVerifications.
+6. Categories.
+7. Skills.
+8. Assessments.
+9. AssessmentQuestions.
+10. AssessmentAttempts.
+11. SkillBadges.
+12. FreelancerSkills.
+13. FreelancerLevels.
+14. LevelHistory.
+15. PortfolioProjects.
+16. Services.
+17. Projects.
+18. Proposals.
+19. ProjectContracts.
+20. Deliverables.
+21. Conversations.
+22. Messages.
+23. Reviews.
+24. Notifications.
+25. SavedFreelancers.
+26. Reports.
+27. AdminAuditLogs.
+
+Use:
+
+- ObjectId references.
+- Timestamps.
+- Appropriate unique constraints.
+- Database indexes.
+- Pagination.
+- Ownership checks.
+- Transactions where supported and necessary.
+
+Create indexes for email, username, search fields, project status, category, skill, proposal ownership, conversation participants, and notification ownership.
+
+Avoid unnecessary duplication.
+
+---
+
+# 29. BACKEND API ARCHITECTURE
+
+Use API prefix:
+
+`/api/v1`
+
+Create modular route groups:
+
+- `/auth`
+- `/users`
+- `/freelancers`
+- `/clients`
+- `/avatars`
+- `/verification`
+- `/categories`
+- `/skills`
+- `/assessments`
+- `/badges`
+- `/levels`
+- `/portfolio`
+- `/services`
+- `/projects`
+- `/proposals`
+- `/contracts`
+- `/deliverables`
+- `/messages`
+- `/reviews`
+- `/notifications`
+- `/admin`
+
+Use controllers, services, models, middleware, and validators.
+
+Create consistent API responses.
+
+Example success:
+
+```json
+{
+  "success": true,
+  "message": "Operation completed successfully",
+  "data": {}
+}
+```
+
+Example error:
+
+```json
+{
+  "success": false,
+  "message": "Validation failed",
+  "errors": []
+}
+```
+
+Every protected endpoint must verify:
+
+- Authentication.
+- User role.
+- Resource ownership.
+- Permission.
+- Input validity.
+
+---
+
+# 30. SECURITY REQUIREMENTS
+
+Implement:
+
+- bcrypt password hashing.
+- Secure HTTP-only cookies.
+- JWT validation.
+- Role-based access control.
+- Ownership validation.
+- Input validation.
+- Rate limiting.
+- Helmet.
+- Correct CORS.
+- CSRF protection where applicable.
+- Secure file uploads.
+- Safe error messages.
+- Environment variables.
+- Secure password reset.
+- Admin audit logs.
+
+Never expose:
+
+- Password hashes.
+- JWT secrets.
+- Storage tokens.
+- Identity documents.
+- Private administrative data.
+
+Never allow users to:
+
+- Assign themselves skill badges.
+- Change their own levels.
+- Approve their own identity.
+- Approve their own avatars.
+- Change project completion status without authorization.
+- Submit reviews for projects they did not participate in.
+- Access another user's private messages.
+- Delete another user's files.
+
+---
+
+# 31. FRONTEND ARCHITECTURE
+
+Use a maintainable folder structure.
+
+Suggested:
+
+```text
+apps/
+  web/
+    src/
+      assets/
+      components/
+        common/
+        layout/
+        forms/
+        cards/
+        avatar/
+        badges/
+        dashboard/
+      pages/
+        public/
+        auth/
+        freelancer/
+        client/
+        admin/
+      layouts/
+      routes/
+      hooks/
+      context/
+      services/
+      schemas/
+      utils/
+      styles/
+```
+
+Keep shared components reusable.
+
+Separate API logic from UI components.
+
+Use TanStack Query for server-state management.
+
+Use React Hook Form and Zod for forms.
+
+Use consistent loading, error, success, and empty states.
+
+---
+
+# 32. SEED DATA
+
+Create a reliable database seed script.
+
+Include:
+
+- Demo freelancer.
+- Demo client.
+- Demo administrator.
+- Categories.
+- Seven assessment definitions.
+- All 70 assessment questions.
+- Skill definitions.
+- Skill badges.
+- Level configurations.
+- Eight avatar presets.
+- Demo portfolio entries.
+- Demo services.
+- Demo projects.
+- Demo proposals.
+- Demo reviews.
+
+Clearly label demo data.
+
+Do not use real personal information.
+
+Do not hardcode production passwords.
+
+Document how to create a secure administrator.
+
+---
+
+# 33. TESTING REQUIREMENTS
+
+Use suitable testing tools such as Vitest/Jest and Supertest.
+
+Test:
+
+### Authentication
+- Registration.
+- Login.
+- Logout.
+- Protected routes.
+- Invalid credentials.
+- Role restrictions.
+
+### Avatars
+- All seven face shapes.
+- All six skin tones.
+- All ten hairstyles.
+- All ten outfits.
+- Facial-feature combinations.
+- Accessories.
+- Save.
+- Reload.
+- Approval.
+- Rejection.
+- Invalid configuration fallback.
+
+### Assessments
+- Seven assessment categories.
+- Seventy questions.
+- Answer randomization.
+- Server-side scoring.
+- Result persistence.
+- Badge assignment.
+- Retake rules.
+
+### Portfolio
+- Upload.
+- Validation.
+- Size restrictions.
+- Ownership.
+- Deletion.
+- Storage quota.
+
+### Marketplace
+- Freelancer search.
+- Filtering.
+- Pagination.
+- Profiles.
+- Services.
+- Saved freelancers.
+
+### Projects
+- Project creation.
+- Proposal submission.
+- Proposal acceptance.
+- Hiring.
+- Delivery.
+- Revision.
+- Completion.
+- Reviews.
+
+### Admin
+- User management.
+- Avatar approvals.
+- Identity approvals.
+- Assessment management.
+- Moderation.
+- Audit logs.
+
+Also test:
+
+- Responsive layouts.
+- Empty states.
+- Loading states.
+- Error states.
+- Unauthorized access.
+- Production build.
+
+Never claim tests passed unless they have actually been executed.
+
+---
+
+# 34. DEPLOYMENT-READY CONFIGURATION
+
+The application must be created so that I can deploy it myself using my own accounts.
+
+Do not claim that you have deployed the project.
+
+Do not assume you have permission to access hosting accounts.
+
+Your responsibility is to produce a complete, deployable codebase and clear deployment documentation.
+
+## Frontend: Vercel
+
+Prepare:
+
+- Vite production build.
+- Correct root directory.
+- Correct build command.
+- Output directory.
+- Environment variables.
+- SPA route fallback.
+- Production API URL.
+
+## Backend: Render
+
+Prepare:
+
+- Express production server.
+- Correct root directory.
+- Build command.
+- Start command.
+- Health-check endpoint.
+- MongoDB connection.
+- Environment variables.
+- CORS.
+- Secure cookies.
+- Upload handling.
+
+## Database: MongoDB Atlas
+
+Prepare:
+
+- Connection configuration.
+- Environment variable.
+- Index initialization.
+- Seed script.
+- Database setup instructions.
+
+## File Storage: Vercel Blob
+
+Prepare:
+
+- Server-side upload integration.
+- Secure token configuration.
+- Upload endpoint.
+- Deletion endpoint.
+- File validation.
+- Storage quota handling.
+
+Do not expose the Blob token to the frontend.
+
+## Required Configuration Files
+
+Create and maintain:
+
+- `.env.example`
+- `.gitignore`
+- `README.md`
+- `vercel.json` if required.
+- `render.yaml` if appropriate.
+- Package scripts.
+- Database seed script.
+- Deployment guide.
+- Testing instructions.
+
+Document variables such as:
+
+```env
+NODE_ENV=
+PORT=
+MONGODB_URI=
+JWT_SECRET=
+CLIENT_ORIGIN=
+VITE_API_URL=
+BLOB_READ_WRITE_TOKEN=
+```
+
+Add other variables only when required.
+
+Never commit real secrets.
+
+## Deployment Documentation
+
+Write exact steps for:
+
+1. Creating a MongoDB Atlas free cluster.
+2. Configuring database access.
+3. Connecting GitHub.
+4. Creating the Vercel frontend project.
+5. Configuring frontend environment variables.
+6. Creating a Vercel Blob store.
+7. Configuring Blob credentials securely.
+8. Creating the Render backend service.
+9. Configuring Render environment variables.
+10. Connecting frontend and backend.
+11. Running database seeds.
+12. Creating the first administrator.
+13. Testing the deployed application.
+
+The project must be deployable without requiring source-code modifications after environment variables are configured.
+
+Document all free-tier limitations.
+
+---
+
+# 35. IMPLEMENTATION STRATEGY — BUILD IN PHASES
+
+Do not attempt to generate the entire application in one uncontrolled operation.
+
+Work in the following phases, preserving all existing work.
+
+## Phase 1 — Foundation and Design System
+
+- Inspect workspace.
+- Establish application architecture.
+- Create React frontend.
+- Create Express backend.
+- Configure MongoDB.
+- Establish shared components.
+- Implement design tokens.
+- Implement routing.
+- Build landing page.
+- Implement authentication.
+- Implement role-based access.
+
+## Phase 2 — Freelancer Identity
+
+- Freelancer onboarding.
+- Freelancer profile.
+- Avatar SVG architecture.
+- Avatar library.
+- Avatar creator interface.
+- Avatar persistence.
+- Avatar submission.
+- Admin approval.
+
+## Phase 3 — Skills and Reputation
+
+- Seven skill categories.
+- Seventy assessment questions.
+- Assessment interface.
+- Backend scoring.
+- Skill badges.
+- Freelancer levels.
+- Level progress.
+
+## Phase 4 — Marketplace
+
+- Freelancer exploration.
+- Search and filtering.
+- Public profiles.
+- Portfolio uploads.
+- Services.
+- Saved freelancers.
+
+## Phase 5 — Client and Projects
+
+- Client onboarding.
+- Client dashboard.
+- Project publishing.
+- Proposals.
+- Proposal comparison.
+- Hiring.
+- Project workspace.
+- Deliverables.
+- Revisions.
+
+## Phase 6 — Communication and Reviews
+
+- Messaging.
+- Notifications.
+- Ratings.
+- Reviews.
+- Activity history.
+
+## Phase 7 — Administration
+
+- Admin dashboard.
+- User management.
+- Identity review.
+- Avatar review.
+- Assessment management.
+- Badge management.
+- Level management.
+- Project moderation.
+- Review moderation.
+- Reports.
+- Audit logs.
+
+## Phase 8 — Testing and Deployment Preparation
+
+- Integration tests.
+- Security review.
+- Responsive testing.
+- Production builds.
+- Database seed verification.
+- Environment configuration.
+- Vercel preparation.
+- Render preparation.
+- MongoDB setup documentation.
+- Vercel Blob setup documentation.
+- Complete README.
+
+After every phase, provide:
+
+1. What was implemented.
+2. Files created or modified.
+3. Database models created.
+4. API endpoints created.
+5. Tests executed.
+6. Test results.
+7. Known issues.
+8. Next phase.
+
+Fix important errors before moving on.
+
+---
+
+# 36. FINAL ACCEPTANCE CRITERIA
+
+The application is not complete until these user journeys work.
+
+## Freelancer Journey
+
+1. Register.
+2. Log in.
+3. Complete onboarding.
+4. Submit identity information.
+5. Create a personalized avatar.
+6. Save and reload avatar.
+7. Submit avatar for approval.
+8. Receive admin approval.
+9. Select skills.
+10. Complete assessments.
+11. Earn skill badges.
+12. Receive level eligibility.
+13. Build portfolio.
+14. Upload portfolio items.
+15. Publish services.
+16. Appear in freelancer discovery.
+17. Submit proposals.
+18. Get hired.
+19. Manage projects.
+20. Submit deliverables.
+21. Receive client approval.
+22. Receive reviews.
+23. Progress through freelancer levels.
+
+## Client Journey
+
+1. Register.
+2. Log in.
+3. Complete client profile.
+4. Explore freelancers.
+5. Apply filters.
+6. View avatars and profiles.
+7. Compare skill badges and levels.
+8. Save freelancers.
+9. Publish a project.
+10. Receive proposals.
+11. Compare proposals.
+12. Hire a freelancer.
+13. Manage the project.
+14. Review deliverables.
+15. Approve or request revision.
+16. Complete the project.
+17. Review the freelancer.
+
+## Admin Journey
+
+1. Log in securely.
+2. View dashboard.
+3. Manage users.
+4. Review identity submissions.
+5. Approve or reject avatars.
+6. Manage categories.
+7. Manage skills.
+8. Manage assessments.
+9. Manage question bank.
+10. Review badges.
+11. Configure levels.
+12. Moderate projects.
+13. Moderate reviews.
+14. Review reports.
+15. Inspect audit logs.
+
+---
+
+# 37. FINAL INSTRUCTIONS TO THE DEVELOPMENT TOOL
+
+Before writing code:
+
+1. Read and understand this entire specification.
+2. Inspect the available project workspace.
+3. Identify the actual runtime and supported development capabilities.
+4. Establish a realistic implementation plan.
+5. Do not invent unavailable services or tools.
+6. Do not assume hosting accounts have been connected.
+7. Do not create paid dependencies.
+8. Do not sacrifice the product requirements to generate a quick prototype.
+
+Create a polished SaaS application with a distinctive visual identity.
+
+The avatar creator must be visually excellent and technically reliable.
+
+The landing page must communicate the personalized-avatar marketplace concept immediately.
+
+The assessment library must contain all seven initial categories and 70 genuine questions.
+
+The portfolio system must support secure uploads with enforced quotas.
+
+The marketplace must be connected to real backend functionality.
+
+The project must be prepared for deployment using Vercel, Render, MongoDB Atlas, and Vercel Blob.
+
+**Most importantly: prioritize correctness, maintainability, visual quality, and working functionality over generating large quantities of code quickly.**
+
+Start with Phase 1. Build the foundation properly, verify it, and then continue through the remaining phases without destroying previously working functionality.

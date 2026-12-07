@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --vyou-indigo: #5146E5;
+    --vyou-indigo-hover: #4035C9;
+    --vyou-lavender: #EEEDFF;
+    --vyou-ink: #17152F;
+    --vyou-muted: #73778A;
+    --vyou-bg: #FFFFFF;
+    --vyou-surface: #F8F9FC;
+    --vyou-border: #E7E9F0;
+    --vyou-success: #159B72;
+    --vyou-warning: #E9A23B;
+    --vyou-error: #DC5353;
+    --vyou-info: #3478D4;
+  }
+
+  html {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--vyou-ink);
+    background-color: var(--vyou-bg);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes vyou-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-vyou-float {
+  animation: vyou-float 5.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-vyou-float {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
