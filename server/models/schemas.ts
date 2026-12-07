@@ -399,6 +399,16 @@ const AdminAuditLogSchema = new Schema(
   { timestamps: true }
 );
 
+const PlatformSettingSchema = new Schema(
+  {
+    scoringThresholds: { type: Schema.Types.Mixed, required: true },
+    globalPortfolioBytesLimit: { type: Number, default: 510 * 1024 * 1024 },
+    maxPortfolioFileBytes: { type: Number, default: 10 * 1024 * 1024 },
+    maxPortfolioEntries: { type: Number, default: 20 },
+  },
+  { timestamps: true }
+);
+
 export const MongooseModels = {
   User: mongoose.models.User || mongoose.model('User', UserSchema),
   FreelancerProfile:
@@ -432,4 +442,5 @@ export const MongooseModels = {
   SavedFreelancer: mongoose.models.SavedFreelancer || mongoose.model('SavedFreelancer', SavedFreelancerSchema),
   Report: mongoose.models.Report || mongoose.model('Report', ReportSchema),
   AdminAuditLog: mongoose.models.AdminAuditLog || mongoose.model('AdminAuditLog', AdminAuditLogSchema),
+  PlatformSetting: mongoose.models.PlatformSetting || mongoose.model('PlatformSetting', PlatformSettingSchema),
 };

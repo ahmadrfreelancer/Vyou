@@ -4,12 +4,33 @@ import { ASSESSMENT_CATEGORIES_SEED, SEVENTY_ASSESSMENT_QUESTIONS } from './asse
 import { AVATAR_PRESETS } from '../../src/components/avatar/avatarPresets';
 import { DEFAULT_LEVEL_CONFIGS, DEFAULT_SCORING_THRESHOLDS } from '../services/marketplaceRules';
 
+let seedInFlight: Promise<{ seeded: boolean }> | null = null;
+
 export async function ensureSeeded(): Promise<{ seeded: boolean }> {
-  const existingCategories = await db.count('categories');
-  if (existingCategories > 0) {
-    return { seeded: false };
+  if (seedInFlight) {
+    return seedInFlight;
   }
 
+  seedInFlight = (async () => {
+    const [existingCategories, existingUsers, existingLevels] = await Promise.all([
+      db.count('categories'),
+      db.count('users'),
+      db.count('freelancerLevels'),
+    ]);
+
+    if (existingCategories > 0 || existingUsers > 0 || existingLevels > 0) {
+      return { seeded: false };
+    }
+
+    return runInitialSeed();
+  })().finally(() => {
+    seedInFlight = null;
+  });
+
+  return seedInFlight;
+}
+
+async function runInitialSeed(): Promise<{ seeded: boolean }> {
   const demoPassword =
     process.env.SEED_DEMO_PASSWORD || (process.env.NODE_ENV !== 'production' ? 'DemoVyou2026!' : '');
   const adminPassword =

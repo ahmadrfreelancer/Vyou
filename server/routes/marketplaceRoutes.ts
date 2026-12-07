@@ -751,12 +751,18 @@ router.post(
       const safeFilename = `${crypto.randomUUID()}${ext}`;
 
       let fileUrl = '';
-      if (process.env.BLOB_READ_WRITE_TOKEN?.trim()) {
+      const blobToken = process.env.BLOB_READ_WRITE_TOKEN?.trim();
+      if (blobToken) {
         const blob = await put(`portfolio/${req.authUser!._id}/${safeFilename}`, file.buffer, {
           access: 'public',
           contentType: file.mimetype,
         });
         fileUrl = blob.url;
+      } else if (process.env.NODE_ENV === 'production' || process.env.VERCEL) {
+        return res.status(500).json({
+          success: false,
+          message: 'Persistent upload storage is not configured (missing BLOB_READ_WRITE_TOKEN).',
+        });
       } else {
         const userDir = path.resolve(UPLOADS_ROOT, req.authUser!._id);
         if (!userDir.startsWith(UPLOADS_ROOT + path.sep)) {

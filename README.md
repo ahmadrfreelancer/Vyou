@@ -40,25 +40,28 @@ vYou is a full-stack MERN freelance marketplace built around an original, custom
 
 ---
 
-## Zero-Cost Deployment Architecture
+## Full-Stack Deployment Architecture (Vercel + MongoDB Atlas + Vercel Blob)
+
+Both the React + Vite frontend and the Express backend run under the same Vercel domain (e.g. `https://vyou-three.vercel.app`) via `vercel.json` and `api/index.ts`.
 
 ### 1. MongoDB Atlas (M0 Free Tier)
 - Create an M0 Sandbox cluster (`512 MB` storage).
-- Create a database user, allow access from your backend host, and copy the connection string into `MONGODB_URI`.
-- Run the seed script once against production (`ADMIN_SEED_PASSWORD=... SEED_DEMO_DATA=false npm run seed`) to initialize categories, skills, 70 assessment questions, 5 level rules, and your admin account.
+- Create a database user, allow network access (`0.0.0.0/0` for serverless functions), and copy the connection string into `MONGODB_URI`.
+- Seed a fresh database once from your terminal using your Atlas connection string:
+  ```bash
+  NODE_ENV=production MONGODB_URI="..." ADMIN_SEED_PASSWORD="..." SEED_DEMO_PASSWORD="..." npm run seed
+  ```
 
 ### 2. Vercel Blob (Free Tier)
-- Create a Blob Store in Vercel and copy `BLOB_READ_WRITE_TOKEN` into your backend environment variables.
-- Portfolio uploads enforce 10 MB per file, max 20 items per freelancer, and a 510 MB global MVP budget (`JPG`, `JPEG`, `PNG`, `WebP`, `PDF`).
+- Create a Blob Store in Vercel and attach/copy `BLOB_READ_WRITE_TOKEN` into your Vercel project environment variables.
+- Portfolio uploads enforce 10 MB max file rules in application policy, 20 items per freelancer, and a 510 MB global MVP budget (`JPG`, `JPEG`, `PNG`, `WebP`, `PDF`).
+- **Vercel Hobby limit note:** Vercel Hobby Serverless Functions enforce a hard 4.5 MB request body limit for server-proxied multipart uploads.
 
-### 3. Render Free Web Service (Backend API)
-- Connect this repository to Render using `render.yaml` (`plan: free`).
-- Configure `MONGODB_URI`, `JWT_SECRET`, `CLIENT_ORIGIN` (your Vercel frontend URL), and `BLOB_READ_WRITE_TOKEN`.
-- **Cold-start note:** Render Free Web Services sleep after 15 minutes of inactivity and take ~30–50 seconds on the first request. Health checks run against `GET /api/v1/health`.
-
-### 4. Vercel Hobby (Frontend SPA)
-- Deploy the frontend to Vercel using `vercel.json` (Vite output in `dist/` with SPA fallback rewrites).
-- Set `VITE_API_URL` to `https://<your-render-service>.onrender.com/api/v1` (or serve full-stack from one Node origin).
+### 3. Vercel Hobby (Frontend + Serverless API)
+- Connect this GitHub repository to Vercel (`framework: vite`, build command `npm run build`, output directory `dist`).
+- `vercel.json` routes `/api/*` requests to `api/index.ts` (Express) and all other routes to `/index.html` (React Router SPA).
+- Configure `MONGODB_URI`, `JWT_SECRET`, `BLOB_READ_WRITE_TOKEN`, and optionally `CLIENT_ORIGIN` in Vercel Project Settings -> Environment Variables.
+- Leave `VITE_API_URL` unset (or `/api/v1`) so frontend and backend share the exact same Vercel origin and HTTP-only session cookies.
 - **Important Hobby tier note:** Vercel Hobby is strictly for personal, non-commercial projects. Commercial marketplace operation requires upgrading to Vercel Pro.
 
 ---
@@ -66,5 +69,5 @@ vYou is a full-stack MERN freelance marketplace built around an original, custom
 ## Security & Role Setup
 
 - Public registration supports **Freelancer** and **Client** roles only.
-- Admin accounts are created via `ADMIN_SEED_PASSWORD` during seeding or promoted privately via `ADMIN_BOOTSTRAP_KEY`.
+- Production mode strictly requires `MONGODB_URI`, `JWT_SECRET`, and `BLOB_READ_WRITE_TOKEN` (no silent local JSON or ephemeral secret fallbacks).
 - Authentication uses `HttpOnly`, `SameSite` cookies with CSRF origin validation on mutations, per-route rate limiting, and server-side ownership/RBAC checks.

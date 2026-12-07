@@ -3,10 +3,31 @@ import jwt from 'jsonwebtoken';
 import { NextFunction, Request, Response } from 'express';
 import { db } from '../db/store';
 
-const EPHEMERAL_SECRET = crypto.randomBytes(32).toString('hex');
+const DEV_EPHEMERAL_SECRET = crypto.randomBytes(32).toString('hex');
 
 function getJwtSecret(): string {
-  return process.env.JWT_SECRET?.trim() || EPHEMERAL_SECRET;
+  const configured = process.env.JWT_SECRET?.trim();
+  if (configured) return configured;
+  if (process.env.NODE_ENV === 'production' || process.env.VERCEL) {
+    throw new Error('JWT_SECRET environment variable is required in production.');
+  }
+  return DEV_EPHEMERAL_SECRET;
+}
+
+export function getAllowedOriginHosts(): string[] {
+  const raw = process.env.CLIENT_ORIGIN?.trim();
+  if (!raw) return [];
+  return raw
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .flatMap((entry) => {
+      try {
+        return [new URL(entry).host];
+      } catch {
+        return [];
+      }
+    });
 }
 
 export interface AuthTokenPayload {
@@ -120,18 +141,37 @@ export function requireRole(...roles: ('freelancer' | 'client' | 'admin')[]) {
 
 export function verifyOriginOnMutation(req: Request, res: Response, next: NextFunction) {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+  const rawHost = req.headers['x-forwarded-host'] || req.headers.host;
+  const host = Array.isArray(rawHost) ? rawHost[0] : rawHost;
+  const allowedHosts = getAllowedOriginHosts();
+
+  const checkUrlHost = (rawUrl: string): boolean => {
+    const candidateHost = new URL(rawUrl).host;
+    return Boolean(host && candidateHost === host) || allowedHosts.includes(candidateHost);
+  };
+
   const origin = req.headers.origin;
-  const host = req.headers['x-forwarded-host'] || req.headers.host;
-  if (origin && host) {
+  if (origin) {
     try {
-      const originHost = new URL(origin).host;
-      const allowedOrigin = process.env.CLIENT_ORIGIN ? new URL(process.env.CLIENT_ORIGIN).host : null;
-      if (originHost !== host && originHost !== allowedOrigin) {
+      if (!checkUrlHost(origin)) {
         return res.status(403).json({ success: false, message: 'Cross-origin request blocked' });
       }
+      return next();
     } catch {
       return res.status(403).json({ success: false, message: 'Invalid request origin' });
     }
   }
+
+  const referer = req.headers.referer;
+  if (referer) {
+    try {
+      if (!checkUrlHost(referer)) {
+        return res.status(403).json({ success: false, message: 'Cross-origin referer blocked' });
+      }
+    } catch {
+      return res.status(403).json({ success: false, message: 'Invalid request referer' });
+    }
+  }
+
   return next();
 }

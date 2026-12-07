@@ -74,11 +74,22 @@ const MONGOOSE_MAP: Partial<Record<CollectionName, mongoose.Model<any>>> = {
   savedFreelancers: MongooseModels.SavedFreelancer,
   reports: MongooseModels.Report,
   adminAuditLogs: MongooseModels.AdminAuditLog,
+  platformSettings: MongooseModels.PlatformSetting,
 };
 
-let mongoConnected = false;
 const DATA_DIR = path.resolve(process.cwd(), '.data');
 const DATA_FILE = path.join(DATA_DIR, 'vyou-db.json');
+
+const globalForMongoose = globalThis as typeof globalThis & {
+  __vyouMongooseCache?: {
+    conn: typeof mongoose | null;
+    promise: Promise<typeof mongoose> | null;
+  };
+};
+
+function isStrictProductionRuntime(): boolean {
+  return process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
+}
 
 function createEmptyDb(): DbShape {
   const db: DbShape = {};
@@ -91,6 +102,9 @@ function createEmptyDb(): DbShape {
 let memoryDb: DbShape | null = null;
 
 function loadLocalDb(): DbShape {
+  if (isStrictProductionRuntime()) {
+    throw new Error('Local JSON database fallback is disabled in production. Configure MONGODB_URI.');
+  }
   if (memoryDb) return memoryDb;
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -114,7 +128,7 @@ function loadLocalDb(): DbShape {
 }
 
 function persistLocalDb() {
-  if (!memoryDb) return;
+  if (!memoryDb || isStrictProductionRuntime()) return;
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
@@ -125,24 +139,61 @@ function persistLocalDb() {
 
 export async function connectDatabase(): Promise<{ mode: 'mongodb' | 'local' }> {
   const uri = process.env.MONGODB_URI?.trim();
-  if (uri) {
-    try {
-      await mongoose.connect(uri, { serverSelectionTimeoutMS: 8000 });
-      mongoConnected = true;
-      console.log('[vYou DB] Connected to MongoDB Atlas');
-      return { mode: 'mongodb' };
-    } catch (err) {
-      console.error('[vYou DB] MongoDB connection error, falling back to local store:', (err as Error).message);
-      mongoConnected = false;
+  const strictProd = isStrictProductionRuntime();
+
+  if (!uri) {
+    if (strictProd) {
+      throw new Error('MONGODB_URI is required in production and serverless deployments.');
     }
+    loadLocalDb();
+    console.log('[vYou DB] Using local persistent store (.data/vyou-db.json)');
+    return { mode: 'local' };
   }
-  loadLocalDb();
-  console.log('[vYou DB] Using local persistent store (.data/vyou-db.json)');
-  return { mode: 'local' };
+
+  if (!globalForMongoose.__vyouMongooseCache) {
+    globalForMongoose.__vyouMongooseCache = { conn: null, promise: null };
+  }
+  const cache = globalForMongoose.__vyouMongooseCache;
+
+  if (cache.conn && mongoose.connection.readyState === 1) {
+    return { mode: 'mongodb' };
+  }
+
+  if (!cache.promise) {
+    cache.promise = mongoose
+      .connect(uri, {
+        serverSelectionTimeoutMS: 8000,
+        maxPoolSize: 5,
+      })
+      .then((m) => {
+        console.log('[vYou DB] Connected to MongoDB Atlas');
+        return m;
+      })
+      .catch((err) => {
+        cache.promise = null;
+        cache.conn = null;
+        throw err;
+      });
+  }
+
+  try {
+    cache.conn = await cache.promise;
+    return { mode: 'mongodb' };
+  } catch (err) {
+    cache.promise = null;
+    cache.conn = null;
+    if (strictProd) {
+      console.error('[vYou DB] MongoDB Atlas connection failed in production:', (err as Error).message);
+      throw err;
+    }
+    console.error('[vYou DB] MongoDB connection error, falling back to local store:', (err as Error).message);
+    loadLocalDb();
+    return { mode: 'local' };
+  }
 }
 
 export function isMongoMode() {
-  return mongoConnected;
+  return mongoose.connection.readyState === 1;
 }
 
 function matchesQuery(doc: BaseRecord, filter: Record<string, any>): boolean {
@@ -179,10 +230,24 @@ function normalizeDoc(doc: any): BaseRecord {
   };
 }
 
+function requireModelOrLocal(collection: CollectionName) {
+  const model = MONGOOSE_MAP[collection];
+  if (isMongoMode()) {
+    if (!model) {
+      throw new Error(`Missing Mongoose model mapping for collection "${collection}"`);
+    }
+    return { model, useMongo: true as const };
+  }
+  if (isStrictProductionRuntime()) {
+    throw new Error('MongoDB connection is not active in production.');
+  }
+  return { model: null, useMongo: false as const };
+}
+
 export const db = {
   async find(collection: CollectionName, filter: Record<string, any> = {}): Promise<BaseRecord[]> {
-    const model = MONGOOSE_MAP[collection];
-    if (mongoConnected && model) {
+    const { model, useMongo } = requireModelOrLocal(collection);
+    if (useMongo && model) {
       const rows = await model.find(filter).lean();
       return rows.map(normalizeDoc);
     }
@@ -191,8 +256,8 @@ export const db = {
   },
 
   async findOne(collection: CollectionName, filter: Record<string, any>): Promise<BaseRecord | null> {
-    const model = MONGOOSE_MAP[collection];
-    if (mongoConnected && model) {
+    const { model, useMongo } = requireModelOrLocal(collection);
+    if (useMongo && model) {
       const row = await model.findOne(filter).lean();
       return row ? normalizeDoc(row) : null;
     }
@@ -202,8 +267,8 @@ export const db = {
   },
 
   async findById(collection: CollectionName, id: string): Promise<BaseRecord | null> {
-    const model = MONGOOSE_MAP[collection];
-    if (mongoConnected && model) {
+    const { model, useMongo } = requireModelOrLocal(collection);
+    if (useMongo && model) {
       if (!mongoose.Types.ObjectId.isValid(id)) return null;
       const row = await model.findById(id).lean();
       return row ? normalizeDoc(row) : null;
@@ -214,8 +279,8 @@ export const db = {
   },
 
   async insert(collection: CollectionName, data: Record<string, any>): Promise<BaseRecord> {
-    const model = MONGOOSE_MAP[collection];
-    if (mongoConnected && model) {
+    const { model, useMongo } = requireModelOrLocal(collection);
+    if (useMongo && model) {
       const created = await model.create(data);
       return normalizeDoc(created);
     }
@@ -237,8 +302,8 @@ export const db = {
     id: string,
     updates: Record<string, any>
   ): Promise<BaseRecord | null> {
-    const model = MONGOOSE_MAP[collection];
-    if (mongoConnected && model) {
+    const { model, useMongo } = requireModelOrLocal(collection);
+    if (useMongo && model) {
       if (!mongoose.Types.ObjectId.isValid(id)) return null;
       const updated = await model.findByIdAndUpdate(id, { $set: updates }, { new: true }).lean();
       return updated ? normalizeDoc(updated) : null;
@@ -257,8 +322,8 @@ export const db = {
   },
 
   async deleteById(collection: CollectionName, id: string): Promise<boolean> {
-    const model = MONGOOSE_MAP[collection];
-    if (mongoConnected && model) {
+    const { model, useMongo } = requireModelOrLocal(collection);
+    if (useMongo && model) {
       if (!mongoose.Types.ObjectId.isValid(id)) return false;
       const res = await model.deleteOne({ _id: id });
       return (res.deletedCount || 0) > 0;
@@ -274,8 +339,8 @@ export const db = {
   },
 
   async count(collection: CollectionName, filter: Record<string, any> = {}): Promise<number> {
-    const model = MONGOOSE_MAP[collection];
-    if (mongoConnected && model) {
+    const { model, useMongo } = requireModelOrLocal(collection);
+    if (useMongo && model) {
       return model.countDocuments(filter);
     }
     const store = loadLocalDb();
