@@ -56,7 +56,7 @@ export const MessagesPage: React.FC = () => {
           description="Message a freelancer from their profile or collaborate after a proposal is submitted."
         />
       ) : (
-        <div className="bg-white border border-[#E7E9F0] rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[540px]">
+        <div className="bg-white border border-[#E6E8F4] shadow-[0_10px_30px_-14px_rgba(23,21,47,0.07)] rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[540px]">
           <div className="md:col-span-4 border-b md:border-b-0 md:border-r border-[#E7E9F0] divide-y divide-[#E7E9F0]">
             {conversations.map((c) => (
               <button
@@ -111,7 +111,7 @@ export const MessagesPage: React.FC = () => {
                   <div key={m._id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
                     <div
                       className={`max-w-md rounded-2xl px-4 py-2.5 text-sm ${
-                        mine ? 'bg-[#5146E5] text-white' : 'bg-white border border-[#E7E9F0] text-[#17152F]'
+                        mine ? 'bg-[#5146E5] text-white' : 'bg-white border border-[#E6E8F4] shadow-[0_10px_30px_-14px_rgba(23,21,47,0.07)] text-[#17152F]'
                       }`}
                     >
                       <p>{m.body}</p>
@@ -178,7 +178,7 @@ export const ReviewsPage: React.FC = () => {
         <LoadingSkeleton rows={3} />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white border border-[#E7E9F0] rounded-2xl p-6 space-y-4">
+          <div className="bg-white border border-[#E6E8F4] shadow-[0_10px_30px_-14px_rgba(23,21,47,0.07)] rounded-2xl p-6 space-y-4">
             <h2 className="font-display text-base font-bold text-[#17152F]">Reviews Received</h2>
             {!data?.received?.length ? (
               <p className="text-xs text-[#73778A]">No reviews received yet.</p>
@@ -207,7 +207,7 @@ export const ReviewsPage: React.FC = () => {
             )}
           </div>
 
-          <div className="bg-white border border-[#E7E9F0] rounded-2xl p-6 space-y-4">
+          <div className="bg-white border border-[#E6E8F4] shadow-[0_10px_30px_-14px_rgba(23,21,47,0.07)] rounded-2xl p-6 space-y-4">
             <h2 className="font-display text-base font-bold text-[#17152F]">Reviews Written</h2>
             {!data?.written?.length ? (
               <p className="text-xs text-[#73778A]">You have not written any project reviews yet.</p>
@@ -297,7 +297,7 @@ export const NotificationsPage: React.FC = () => {
       ) : !items?.length ? (
         <EmptyState icon={<Bell className="w-6 h-6" />} title="All caught up" description="No notifications yet." />
       ) : (
-        <div className="bg-white border border-[#E7E9F0] rounded-2xl divide-y divide-[#E7E9F0]">
+        <div className="bg-white border border-[#E6E8F4] shadow-[0_10px_30px_-14px_rgba(23,21,47,0.07)] rounded-2xl divide-y divide-[#E7E9F0]">
           {items.map((n) => (
             <div
               key={n._id}
@@ -325,7 +325,7 @@ export const AccountSettingsPage: React.FC = () => {
   const { user } = useAuth();
   return (
     <DashboardLayout title="Account Settings" subtitle="Session details and platform account information">
-      <div className="bg-white border border-[#E7E9F0] rounded-2xl p-6 max-w-xl space-y-4">
+      <div className="bg-white border border-[#E6E8F4] shadow-[0_10px_30px_-14px_rgba(23,21,47,0.07)] rounded-2xl p-6 max-w-xl space-y-4">
         <h2 className="font-display text-base font-bold text-[#17152F]">Account Summary</h2>
         <div className="space-y-2 text-sm">
           <div className="flex justify-between py-2 border-b border-[#E7E9F0]">

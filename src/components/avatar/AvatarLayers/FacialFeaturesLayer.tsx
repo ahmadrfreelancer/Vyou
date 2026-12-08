@@ -19,6 +19,8 @@ interface Props {
   mouth: MouthStyleId;
   facialHair: FacialHairId;
   hairColor: HairColorId;
+  gaze?: { x: number; y: number };
+  blinking?: boolean;
 }
 
 export const FacialFeaturesLayer: React.FC<Props> = ({
@@ -29,58 +31,79 @@ export const FacialFeaturesLayer: React.FC<Props> = ({
   mouth,
   facialHair,
   hairColor,
+  gaze = { x: 0, y: 0 },
+  blinking = false,
 }) => {
   const skin = SKIN_TONES.find((s) => s.id === skinTone) ?? SKIN_TONES[2];
   const hair = HAIR_COLORS.find((c) => c.id === hairColor) ?? HAIR_COLORS[1];
+  const gx = Math.max(-2.6, Math.min(2.6, gaze.x));
+  const gy = Math.max(-2.0, Math.min(2.0, gaze.y));
 
   return (
     <g>
       {/* EYES — centered at (100, 108) and (140, 108) */}
-      {eyes === 'friendly' && (
+      {blinking ? (
         <g>
-          <circle cx="100" cy="108" r="5" fill="#17152F" />
-          <circle cx="140" cy="108" r="5" fill="#17152F" />
-          <circle cx="101.8" cy="106.2" r="1.7" fill="#FFFFFF" />
-          <circle cx="141.8" cy="106.2" r="1.7" fill="#FFFFFF" />
+          <path d="M93 109 Q100 113 107 109" fill="none" stroke="#17152F" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M133 109 Q140 113 147 109" fill="none" stroke="#17152F" strokeWidth="2.5" strokeLinecap="round" />
         </g>
-      )}
-      {eyes === 'focused' && (
-        <g>
-          <ellipse cx="100" cy="109" rx="6.2" ry="3.8" fill="#FFFFFF" stroke="#17152F" strokeWidth="1.8" />
-          <ellipse cx="140" cy="109" rx="6.2" ry="3.8" fill="#FFFFFF" stroke="#17152F" strokeWidth="1.8" />
-          <circle cx="100" cy="109" r="2.9" fill="#17152F" />
-          <circle cx="140" cy="109" r="2.9" fill="#17152F" />
-          <circle cx="101" cy="107.8" r="1" fill="#FFFFFF" />
-          <circle cx="141" cy="107.8" r="1" fill="#FFFFFF" />
-        </g>
-      )}
-      {eyes === 'almond' && (
-        <g>
-          <path d="M93 109 Q100 102 107 109 Q100 115 93 109 Z" fill="#FFFFFF" stroke="#17152F" strokeWidth="1.8" />
-          <path d="M133 109 Q140 102 147 109 Q140 115 133 109 Z" fill="#FFFFFF" stroke="#17152F" strokeWidth="1.8" />
-          <circle cx="100" cy="109" r="3.2" fill="#17152F" />
-          <circle cx="140" cy="109" r="3.2" fill="#17152F" />
-          <circle cx="101.2" cy="107.7" r="1.1" fill="#FFFFFF" />
-          <circle cx="141.2" cy="107.7" r="1.1" fill="#FFFFFF" />
-        </g>
-      )}
-      {eyes === 'wide' && (
-        <g>
-          <circle cx="100" cy="108" r="6.5" fill="#FFFFFF" stroke="#17152F" strokeWidth="1.8" />
-          <circle cx="140" cy="108" r="6.5" fill="#FFFFFF" stroke="#17152F" strokeWidth="1.8" />
-          <circle cx="100" cy="108" r="3.8" fill="#17152F" />
-          <circle cx="140" cy="108" r="3.8" fill="#17152F" />
-          <circle cx="101.5" cy="106.5" r="1.4" fill="#FFFFFF" />
-          <circle cx="141.5" cy="106.5" r="1.4" fill="#FFFFFF" />
-        </g>
-      )}
-      {eyes === 'relaxed' && (
-        <g>
-          <path d="M94 109 Q100 104 106 109" fill="none" stroke="#17152F" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M134 109 Q140 104 146 109" fill="none" stroke="#17152F" strokeWidth="2.4" strokeLinecap="round" />
-          <circle cx="100" cy="110" r="2.2" fill="#17152F" />
-          <circle cx="140" cy="110" r="2.2" fill="#17152F" />
-        </g>
+      ) : (
+        <>
+          {eyes === 'friendly' && (
+            <g transform={`translate(${gx}, ${gy})`}>
+              <circle cx="100" cy="108" r="5" fill="#17152F" />
+              <circle cx="140" cy="108" r="5" fill="#17152F" />
+              <circle cx="101.8" cy="106.2" r="1.7" fill="#FFFFFF" />
+              <circle cx="141.8" cy="106.2" r="1.7" fill="#FFFFFF" />
+            </g>
+          )}
+          {eyes === 'focused' && (
+            <g>
+              <ellipse cx="100" cy="109" rx="6.2" ry="3.8" fill="#FFFFFF" stroke="#17152F" strokeWidth="1.8" />
+              <ellipse cx="140" cy="109" rx="6.2" ry="3.8" fill="#FFFFFF" stroke="#17152F" strokeWidth="1.8" />
+              <g transform={`translate(${gx * 0.7}, ${gy * 0.55})`}>
+                <circle cx="100" cy="109" r="2.9" fill="#17152F" />
+                <circle cx="140" cy="109" r="2.9" fill="#17152F" />
+                <circle cx="101" cy="107.8" r="1" fill="#FFFFFF" />
+                <circle cx="141" cy="107.8" r="1" fill="#FFFFFF" />
+              </g>
+            </g>
+          )}
+          {eyes === 'almond' && (
+            <g>
+              <path d="M93 109 Q100 102 107 109 Q100 115 93 109 Z" fill="#FFFFFF" stroke="#17152F" strokeWidth="1.8" />
+              <path d="M133 109 Q140 102 147 109 Q140 115 133 109 Z" fill="#FFFFFF" stroke="#17152F" strokeWidth="1.8" />
+              <g transform={`translate(${gx * 0.75}, ${gy * 0.65})`}>
+                <circle cx="100" cy="109" r="3.2" fill="#17152F" />
+                <circle cx="140" cy="109" r="3.2" fill="#17152F" />
+                <circle cx="101.2" cy="107.7" r="1.1" fill="#FFFFFF" />
+                <circle cx="141.2" cy="107.7" r="1.1" fill="#FFFFFF" />
+              </g>
+            </g>
+          )}
+          {eyes === 'wide' && (
+            <g>
+              <circle cx="100" cy="108" r="6.5" fill="#FFFFFF" stroke="#17152F" strokeWidth="1.8" />
+              <circle cx="140" cy="108" r="6.5" fill="#FFFFFF" stroke="#17152F" strokeWidth="1.8" />
+              <g transform={`translate(${gx * 0.85}, ${gy * 0.85})`}>
+                <circle cx="100" cy="108" r="3.8" fill="#17152F" />
+                <circle cx="140" cy="108" r="3.8" fill="#17152F" />
+                <circle cx="101.5" cy="106.5" r="1.4" fill="#FFFFFF" />
+                <circle cx="141.5" cy="106.5" r="1.4" fill="#FFFFFF" />
+              </g>
+            </g>
+          )}
+          {eyes === 'relaxed' && (
+            <g>
+              <path d="M94 109 Q100 104 106 109" fill="none" stroke="#17152F" strokeWidth="2.4" strokeLinecap="round" />
+              <path d="M134 109 Q140 104 146 109" fill="none" stroke="#17152F" strokeWidth="2.4" strokeLinecap="round" />
+              <g transform={`translate(${gx * 0.6}, ${gy * 0.4})`}>
+                <circle cx="100" cy="110" r="2.2" fill="#17152F" />
+                <circle cx="140" cy="110" r="2.2" fill="#17152F" />
+              </g>
+            </g>
+          )}
+        </>
       )}
 
       {/* EYEBROWS — anchored at Y=95 */}

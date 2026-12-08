@@ -150,7 +150,8 @@ export function evaluateFreelancerLevel(input: LevelEvaluationInput) {
 
 export const PORTFOLIO_POLICY = {
   globalMaxBytes: 510 * 1024 * 1024, // 510 MB
-  maxFileBytes: 10 * 1024 * 1024, // 10 MB
+  maxFileBytes: 8 * 1024 * 1024, // 8 MB max PDF
+  maxImageBytes: 5 * 1024 * 1024, // 5 MB max portfolio image / certificate
   maxEntriesPerFreelancer: 20,
   allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
 };
@@ -164,8 +165,11 @@ export function validatePortfolioUpload(params: {
   if (!PORTFOLIO_POLICY.allowedMimeTypes.includes(params.mimeType)) {
     return { ok: false, reason: 'Unsupported file type. Allowed: JPG, JPEG, PNG, WebP, PDF.' };
   }
-  if (params.fileSizeBytes <= 0 || params.fileSizeBytes > PORTFOLIO_POLICY.maxFileBytes) {
-    return { ok: false, reason: 'File exceeds the 10 MB individual file limit.' };
+  const perFileLimit =
+    params.mimeType === 'application/pdf' ? PORTFOLIO_POLICY.maxFileBytes : PORTFOLIO_POLICY.maxImageBytes;
+  const limitLabel = params.mimeType === 'application/pdf' ? '8 MB' : '5 MB';
+  if (params.fileSizeBytes <= 0 || params.fileSizeBytes > perFileLimit) {
+    return { ok: false, reason: `File exceeds the ${limitLabel} individual file limit.` };
   }
   if (params.currentEntriesCount >= PORTFOLIO_POLICY.maxEntriesPerFreelancer) {
     return { ok: false, reason: 'Maximum 20 portfolio entries reached.' };

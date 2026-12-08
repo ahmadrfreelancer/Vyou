@@ -2,14 +2,15 @@
 
 @layer base {
   :root {
-    --vyou-indigo: #5146E5;
-    --vyou-indigo-hover: #4035C9;
+    --vyou-indigo: #5B4DF0;
+    --vyou-indigo-hover: #483AD9;
     --vyou-lavender: #EEEDFF;
-    --vyou-ink: #17152F;
-    --vyou-muted: #73778A;
+    --vyou-mist: #F7F8FD;
+    --vyou-ink: #13112B;
+    --vyou-muted: #676B84;
     --vyou-bg: #FFFFFF;
-    --vyou-surface: #F8F9FC;
-    --vyou-border: #E7E9F0;
+    --vyou-surface: #F7F8FD;
+    --vyou-border: #E6E8F4;
     --vyou-success: #159B72;
     --vyou-warning: #E9A23B;
     --vyou-error: #DC5353;
@@ -24,7 +25,8 @@
   }
 
   h1, h2, h3, h4, .font-display {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: -0.02em;
   }
 
   .font-mono-tabular {
@@ -37,6 +39,35 @@
   }
 }
 
+.vyou-aura-hero {
+  background:
+    radial-gradient(60% 55% at 50% 18%, rgba(124, 111, 249, 0.20) 0%, rgba(124, 111, 249, 0.06) 52%, transparent 80%),
+    radial-gradient(35% 40% at 88% 12%, rgba(186, 179, 255, 0.25) 0%, transparent 72%),
+    radial-gradient(35% 40% at 12% 24%, rgba(167, 160, 255, 0.20) 0%, transparent 72%),
+    linear-gradient(180deg, #F8F8FE 0%, #FFFFFF 100%);
+}
+
+.vyou-card-saas {
+  background-color: #FFFFFF;
+  border: 1px solid #E6E8F4;
+  box-shadow: 0 10px 30px -14px rgba(23, 21, 47, 0.07), 0 2px 8px -4px rgba(91, 77, 240, 0.06);
+}
+
+.vyou-card-saas-hover {
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.vyou-card-saas-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(91, 77, 240, 0.34);
+  box-shadow: 0 18px 40px -16px rgba(91, 77, 240, 0.16), 0 4px 12px -4px rgba(23, 21, 47, 0.06);
+}
+
+.vyou-indigo-banner {
+  background: linear-gradient(125deg, #5B4DF0 0%, #7568FA 52%, #5042DE 100%);
+  box-shadow: 0 24px 48px -20px rgba(91, 77, 240, 0.45);
+}
+
 @keyframes vyou-float {
   0%, 100% {
     transform: translateY(0px);
@@ -46,15 +77,70 @@
   }
 }
 
+@keyframes vyou-wave-hand {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(14deg);
+  }
+  40% {
+    transform: rotate(-8deg);
+  }
+  60% {
+    transform: rotate(12deg);
+  }
+  80% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes vyou-shy-rise {
+  0% {
+    transform: translateY(28px);
+    opacity: 0.4;
+  }
+  100% {
+    transform: translateY(0px);
+    opacity: 1;
+  }
+}
+
+@keyframes vyou-sparkle-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
 .animate-vyou-float {
   animation: vyou-float 5.5s ease-in-out infinite;
+}
+
+.vyou-avatar-wave {
+  animation: vyou-wave-hand 1.8s ease-in-out infinite;
+}
+
+.vyou-avatar-shy {
+  animation: vyou-shy-rise 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.vyou-avatar-sparkle {
+  animation: vyou-sparkle-pulse 2.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-vyou-float {
+  .animate-vyou-float,
+  .vyou-avatar-wave,
+  .vyou-avatar-shy,
+  .vyou-avatar-sparkle {
     animation: none !important;
   }
   *, *::before, *::after {

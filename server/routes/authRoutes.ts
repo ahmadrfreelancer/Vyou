@@ -211,14 +211,28 @@ router.get('/session', optionalAuthenticate, async (req: AuthenticatedRequest, r
     return res.json({
       success: true,
       message: 'No active session',
-      data: { authenticated: false, user: null, avatar: null, profile: null, unreadNotifications: 0 },
+      data: {
+        authenticated: false,
+        user: null,
+        avatar: null,
+        profile: null,
+        verificationStatus: null,
+        unreadNotifications: 0,
+      },
     });
   }
   let avatar = null;
   let profile = null;
+  let verificationStatus: string | null = null;
   if (user.role === 'freelancer') {
-    avatar = await db.findOne('avatars', { userId: user._id });
-    profile = await db.findOne('freelancerProfiles', { userId: user._id });
+    const [av, prof, verif] = await Promise.all([
+      db.findOne('avatars', { userId: user._id }),
+      db.findOne('freelancerProfiles', { userId: user._id }),
+      db.findOne('identityVerifications', { userId: user._id }),
+    ]);
+    avatar = av;
+    profile = prof;
+    verificationStatus = verif?.status || 'Not Submitted';
   } else if (user.role === 'client') {
     profile = await db.findOne('clientProfiles', { userId: user._id });
   }
@@ -233,6 +247,7 @@ router.get('/session', optionalAuthenticate, async (req: AuthenticatedRequest, r
       user,
       avatar,
       profile,
+      verificationStatus,
       unreadNotifications,
     },
   });
@@ -242,9 +257,16 @@ router.get('/me', authenticate, async (req: AuthenticatedRequest, res) => {
   const user = req.authUser!;
   let avatar = null;
   let profile = null;
+  let verificationStatus: string | null = null;
   if (user.role === 'freelancer') {
-    avatar = await db.findOne('avatars', { userId: user._id });
-    profile = await db.findOne('freelancerProfiles', { userId: user._id });
+    const [av, prof, verif] = await Promise.all([
+      db.findOne('avatars', { userId: user._id }),
+      db.findOne('freelancerProfiles', { userId: user._id }),
+      db.findOne('identityVerifications', { userId: user._id }),
+    ]);
+    avatar = av;
+    profile = prof;
+    verificationStatus = verif?.status || 'Not Submitted';
   } else if (user.role === 'client') {
     profile = await db.findOne('clientProfiles', { userId: user._id });
   }
@@ -258,6 +280,7 @@ router.get('/me', authenticate, async (req: AuthenticatedRequest, res) => {
       user,
       avatar,
       profile,
+      verificationStatus,
       unreadNotifications,
     },
   });

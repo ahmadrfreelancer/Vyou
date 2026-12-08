@@ -16,6 +16,7 @@ interface SessionData {
   user: SessionUser;
   avatar: { avatarConfig: AvatarConfig; status: string; rejectionReason?: string | null } | null;
   profile: any;
+  verificationStatus: string | null;
   unreadNotifications: number;
 }
 
@@ -23,6 +24,7 @@ interface AuthContextValue {
   user: SessionUser | null;
   avatar: SessionData['avatar'];
   profile: any;
+  verificationStatus: string | null;
   unreadNotifications: number;
   loading: boolean;
   refreshSession: () => Promise<void>;
@@ -65,6 +67,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user: data?.user ?? null,
         avatar: data?.avatar ?? null,
         profile: data?.profile ?? null,
+        verificationStatus: data?.verificationStatus ?? null,
         unreadNotifications: data?.unreadNotifications ?? 0,
         loading: isLoading,
         refreshSession,

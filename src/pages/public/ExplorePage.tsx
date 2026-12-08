@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Search, SlidersHorizontal, Users } from 'lucide-react';
+import { Search, ShieldCheck, SlidersHorizontal, Users } from 'lucide-react';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
@@ -87,10 +87,10 @@ export const ExploreContent: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Search & Sort Bar */}
-      <div className="bg-white border border-[#E7E9F0] rounded-2xl p-4 sm:p-5 space-y-4">
+      <div className="vyou-card-saas rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[#73778A] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#676B84] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={search}
@@ -100,7 +100,7 @@ export const ExploreContent: React.FC = () => {
               }}
               placeholder="Search by name, username, title, skill, or category..."
               aria-label="Search freelancers"
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E7E9F0] bg-[#F8F9FC] focus:bg-white focus:border-[#5146E5] focus:outline-none text-sm"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E6E8F4] bg-[#F7F8FD] focus:bg-white focus:border-[#5B4DF0] focus:outline-none text-sm"
             />
           </div>
 
@@ -108,7 +108,7 @@ export const ExploreContent: React.FC = () => {
             value={sort}
             onChange={(e) => setSort(e.target.value)}
             aria-label="Sort freelancers"
-            className="px-3.5 py-2.5 rounded-xl border border-[#E7E9F0] bg-white text-sm font-medium text-[#17152F]"
+            className="px-3.5 py-2.5 rounded-xl border border-[#E6E8F4] bg-white text-sm font-medium text-[#13112B]"
           >
             <option value="rating">Highest Rated</option>
             <option value="completed">Most Completed Projects</option>
@@ -126,7 +126,7 @@ export const ExploreContent: React.FC = () => {
               setPage(1);
             }}
             aria-label="Filter by category"
-            className="px-3 py-2 rounded-xl border border-[#E7E9F0] text-xs font-medium bg-white"
+            className="px-3 py-2 rounded-xl border border-[#E6E8F4] text-xs font-medium bg-white"
           >
             <option value="">All Categories</option>
             {(categories || []).map((c) => (
@@ -145,7 +145,7 @@ export const ExploreContent: React.FC = () => {
             }}
             placeholder="Skill (e.g. Figma)"
             aria-label="Filter by skill"
-            className="px-3 py-2 rounded-xl border border-[#E7E9F0] text-xs"
+            className="px-3 py-2 rounded-xl border border-[#E6E8F4] text-xs"
           />
 
           <select
@@ -155,7 +155,7 @@ export const ExploreContent: React.FC = () => {
               setPage(1);
             }}
             aria-label="Filter by minimum level"
-            className="px-3 py-2 rounded-xl border border-[#E7E9F0] text-xs font-medium bg-white"
+            className="px-3 py-2 rounded-xl border border-[#E6E8F4] text-xs font-medium bg-white"
           >
             <option value="">Any Level</option>
             <option value="1">Level 1+</option>
@@ -171,7 +171,7 @@ export const ExploreContent: React.FC = () => {
               setPage(1);
             }}
             aria-label="Filter by minimum rating"
-            className="px-3 py-2 rounded-xl border border-[#E7E9F0] text-xs font-medium bg-white"
+            className="px-3 py-2 rounded-xl border border-[#E6E8F4] text-xs font-medium bg-white"
           >
             <option value="">Any Rating</option>
             <option value="4.0">4.0+ Stars</option>
@@ -188,7 +188,7 @@ export const ExploreContent: React.FC = () => {
             }}
             placeholder="Max starting $"
             aria-label="Filter by max price"
-            className="px-3 py-2 rounded-xl border border-[#E7E9F0] text-xs"
+            className="px-3 py-2 rounded-xl border border-[#E6E8F4] text-xs"
           />
 
           <select
@@ -198,7 +198,7 @@ export const ExploreContent: React.FC = () => {
               setPage(1);
             }}
             aria-label="Filter by availability"
-            className="px-3 py-2 rounded-xl border border-[#E7E9F0] text-xs font-medium bg-white"
+            className="px-3 py-2 rounded-xl border border-[#E6E8F4] text-xs font-medium bg-white"
           >
             <option value="">Any Availability</option>
             <option value="Available">Available</option>
@@ -207,7 +207,7 @@ export const ExploreContent: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-[#17152F]">
+          <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-[#13112B]">
             <input
               type="text"
               value={country}
@@ -217,7 +217,7 @@ export const ExploreContent: React.FC = () => {
               }}
               placeholder="Country..."
               aria-label="Filter by country"
-              className="px-3 py-1.5 rounded-lg border border-[#E7E9F0] text-xs w-36"
+              className="px-3 py-1.5 rounded-lg border border-[#E6E8F4] text-xs w-36"
             />
             <label className="inline-flex items-center gap-1.5 cursor-pointer">
               <input
@@ -227,7 +227,7 @@ export const ExploreContent: React.FC = () => {
                   setIdentityVerified(e.target.checked);
                   setPage(1);
                 }}
-                className="rounded border-[#E7E9F0] text-[#5146E5]"
+                className="rounded border-[#E6E8F4] text-[#5B4DF0]"
               />
               Identity Verified
             </label>
@@ -239,7 +239,7 @@ export const ExploreContent: React.FC = () => {
                   setSkillVerified(e.target.checked);
                   setPage(1);
                 }}
-                className="rounded border-[#E7E9F0] text-[#5146E5]"
+                className="rounded border-[#E6E8F4] text-[#5B4DF0]"
               />
               Skill Badge Verified
             </label>
@@ -248,7 +248,7 @@ export const ExploreContent: React.FC = () => {
           <button
             type="button"
             onClick={resetFilters}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5146E5] hover:text-[#4035C9] cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5B4DF0] hover:text-[#483AD9] cursor-pointer"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" /> Reset Filters
           </button>
@@ -267,7 +267,7 @@ export const ExploreContent: React.FC = () => {
             <button
               type="button"
               onClick={resetFilters}
-              className="px-4 py-2 rounded-xl bg-[#5146E5] text-white text-sm font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#5B4DF0] text-white text-sm font-semibold cursor-pointer"
             >
               Clear All Filters
             </button>
@@ -275,10 +275,13 @@ export const ExploreContent: React.FC = () => {
         />
       ) : (
         <>
-          <div className="flex items-center justify-between text-xs text-[#73778A]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#676B84]">
             <span>
-              Showing <strong className="text-[#17152F] tabular-nums">{data.items.length}</strong> of{' '}
-              <strong className="text-[#17152F] tabular-nums">{data.pagination.total}</strong> verified professionals
+              Showing <strong className="text-[#13112B] tabular-nums">{data.items.length}</strong> of{' '}
+              <strong className="text-[#13112B] tabular-nums">{data.pagination.total}</strong> admin-approved professionals
+            </span>
+            <span className="inline-flex items-center gap-1 text-[#159B72] font-semibold">
+              <ShieldCheck className="w-3.5 h-3.5" /> Only verified freelancers are listed publicly
             </span>
           </div>
 
@@ -299,18 +302,18 @@ export const ExploreContent: React.FC = () => {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => p - 1)}
-                className="px-3.5 py-2 rounded-xl border border-[#E7E9F0] bg-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl border border-[#E6E8F4] bg-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
               >
                 Previous
               </button>
-              <span className="text-xs font-medium text-[#73778A] tabular-nums px-2">
+              <span className="text-xs font-medium text-[#676B84] tabular-nums px-2">
                 Page {data.pagination.page} of {data.pagination.totalPages}
               </span>
               <button
                 type="button"
                 disabled={page >= data.pagination.totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="px-3.5 py-2 rounded-xl border border-[#E7E9F0] bg-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl border border-[#E6E8F4] bg-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
               >
                 Next
               </button>
@@ -325,22 +328,25 @@ export const ExploreContent: React.FC = () => {
 export const ExplorePage: React.FC<{ embeddedInClient?: boolean }> = ({ embeddedInClient = false }) => {
   if (embeddedInClient) {
     return (
-      <DashboardLayout title="Explore Freelancers" subtitle="Filter verified talent by avatar, badges, and level">
+      <DashboardLayout title="Explore Freelancers" subtitle="Filter identity-approved talent by avatar, badges, and level">
         <ExploreContent />
       </DashboardLayout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F9FC] flex flex-col">
+    <div className="min-h-screen bg-[#F7F8FD] flex flex-col">
       <Navbar />
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-10 space-y-6">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#17152F]">Explore Freelancers</h1>
-          <p className="text-sm text-[#73778A] mt-1">
-            Discover independent talent by digital identity, verified skill badges, and marketplace level.
+      <div className="vyou-aura-hero border-b border-[#E6E8F4]">
+        <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-10">
+          <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#13112B]">Explore Verified Freelancers</h1>
+          <p className="text-sm text-[#676B84] mt-1.5 max-w-2xl">
+            Discover independent talent by interactive digital identity, admin-approved verification, skill badges, and
+            marketplace level.
           </p>
         </div>
+      </div>
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
         <ExploreContent />
       </main>
       <Footer />

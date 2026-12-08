@@ -41,6 +41,7 @@ const COLLECTION_NAMES = [
   'savedFreelancers',
   'reports',
   'adminAuditLogs',
+  'uploadedFiles',
   'platformSettings',
 ] as const;
 
@@ -74,6 +75,7 @@ const MONGOOSE_MAP: Partial<Record<CollectionName, mongoose.Model<any>>> = {
   savedFreelancers: MongooseModels.SavedFreelancer,
   reports: MongooseModels.Report,
   adminAuditLogs: MongooseModels.AdminAuditLog,
+  uploadedFiles: MongooseModels.UploadedFile,
   platformSettings: MongooseModels.PlatformSetting,
 };
 

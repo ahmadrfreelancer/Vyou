@@ -238,6 +238,14 @@ router.put('/projects/:id', authenticate, requireRole('client'), async (req: Aut
 
 // ---------- PROPOSALS & HIRING ----------
 router.post('/proposals', authenticate, requireRole('freelancer'), async (req: AuthenticatedRequest, res) => {
+  const verif = await db.findOne('identityVerifications', { userId: req.authUser!._id });
+  if (verif?.status !== 'Approved') {
+    return res.status(403).json({
+      success: false,
+      message: 'Identity verification (CNIC front/back & selfie) must be approved by an admin before submitting proposals.',
+    });
+  }
+
   const schema = z.object({
     projectId: z.string().min(1),
     coverLetter: z.string().trim().min(20, 'Cover letter must be at least 20 characters').max(3000),

@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Award, CheckCircle2, ShieldCheck, TrendingUp } from 'lucide-react';
+import { Award, CheckCircle2, TrendingUp } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { AvatarCreator } from '../../components/avatar/AvatarCreator';
 import { AvatarConfig, DEFAULT_AVATAR_CONFIG } from '../../components/avatar/avatarOptions';
 import { apiRequest } from '../../services/api';
 import { useAuth, useToast } from '../../context/AuthContext';
-import { Button, LoadingSkeleton, SkillBadgeMark, StatusTag } from '../../components/common/UI';
+import { Button, LoadingSkeleton, SkillBadgeMark, VerificationGateBanner } from '../../components/common/UI';
+import { IdentityVerificationPanel } from '../../components/verification/IdentityVerificationPanel';
 
 export const FreelancerAvatarPage: React.FC = () => {
   const { user, refreshSession } = useAuth();
@@ -72,7 +73,7 @@ export const FreelancerAvatarPage: React.FC = () => {
 };
 
 export const FreelancerProfilePage: React.FC = () => {
-  const { user, refreshSession } = useAuth();
+  const { user, verificationStatus, refreshSession } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -101,13 +102,6 @@ export const FreelancerProfilePage: React.FC = () => {
     website: '',
   });
 
-  const [verifForm, setVerifForm] = useState({
-    legalName: '',
-    country: '',
-    documentType: 'Passport',
-    documentReference: '',
-  });
-
   useEffect(() => {
     if (dash?.profile && user) {
       setForm({
@@ -125,13 +119,6 @@ export const FreelancerProfilePage: React.FC = () => {
         skills: (dash.profile.skills || []).join(', '),
         website: dash.profile.socialLinks?.website || '',
       });
-      setVerifForm((v) => ({
-        ...v,
-        legalName: dash.verification?.legalName || user.fullName || '',
-        country: dash.verification?.country || dash.profile.country || '',
-        documentType: dash.verification?.documentType || 'Passport',
-        documentReference: dash.verification?.documentReference || '',
-      }));
     }
   }, [dash, user]);
 
@@ -164,176 +151,128 @@ export const FreelancerProfilePage: React.FC = () => {
     onError: (err: any) => toast(err.message || 'Save failed', 'error'),
   });
 
-  const verifMutation = useMutation({
-    mutationFn: () =>
-      apiRequest('/verification/submit', {
-        method: 'POST',
-        body: JSON.stringify(verifForm),
-      }),
-    onSuccess: (res) => {
-      toast(res.message);
-      queryClient.invalidateQueries({ queryKey: ['freelancer', 'dashboard'] });
-    },
-    onError: (err: any) => toast(err.message || 'Verification failed', 'error'),
-  });
-
   return (
-    <DashboardLayout title="My Profile" subtitle="Manage your public freelancer profile and private identity submission">
+    <DashboardLayout title="My Profile" subtitle="Manage your public freelancer profile and private CNIC verification">
       {isLoading ? (
         <LoadingSkeleton rows={4} />
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-8 bg-white border border-[#E7E9F0] rounded-2xl p-6 space-y-4">
-            <h2 className="font-display text-lg font-bold text-[#17152F]">Professional Details</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="space-y-6">
+          <VerificationGateBanner status={dash?.verification?.status || verificationStatus} />
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-7 vyou-card-saas rounded-2xl p-6 space-y-4 h-fit">
+              <h2 className="font-display text-lg font-bold text-[#13112B]">Professional Details</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Full Name</label>
+                  <input
+                    value={form.fullName}
+                    onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#E6E8F4] text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Professional Title</label>
+                  <input
+                    value={form.title}
+                    onChange={(e) => setForm({ ...form, title: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#E6E8F4] text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Category</label>
+                  <select
+                    value={form.categoryId}
+                    onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#E6E8F4] text-sm bg-white"
+                  >
+                    <option value="">Select Category</option>
+                    {(categories || []).map((c) => (
+                      <option key={c._id} value={c._id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Availability</label>
+                  <select
+                    value={form.availability}
+                    onChange={(e) => setForm({ ...form, availability: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#E6E8F4] text-sm bg-white"
+                  >
+                    <option value="Available">Available</option>
+                    <option value="Limited">Limited</option>
+                    <option value="Unavailable">Unavailable</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Country</label>
+                  <input
+                    value={form.country}
+                    onChange={(e) => setForm({ ...form, country: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#E6E8F4] text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">City</label>
+                  <input
+                    value={form.city}
+                    onChange={(e) => setForm({ ...form, city: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#E6E8F4] text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Starting Price ($)</label>
+                  <input
+                    type="number"
+                    value={form.startingPrice}
+                    onChange={(e) => setForm({ ...form, startingPrice: Number(e.target.value) })}
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#E6E8F4] text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Experience (Years)</label>
+                  <input
+                    type="number"
+                    value={form.experienceYears}
+                    onChange={(e) => setForm({ ...form, experienceYears: Number(e.target.value) })}
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#E6E8F4] text-sm"
+                  />
+                </div>
+              </div>
+
               <div>
-                <label className="block text-xs font-semibold mb-1">Full Name</label>
+                <label className="block text-xs font-semibold mb-1">Skills (comma-separated)</label>
                 <input
-                  value={form.fullName}
-                  onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E7E9F0] text-sm"
+                  value={form.skills}
+                  onChange={(e) => setForm({ ...form, skills: e.target.value })}
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E6E8F4] text-sm"
                 />
               </div>
+
               <div>
-                <label className="block text-xs font-semibold mb-1">Professional Title</label>
-                <input
-                  value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E7E9F0] text-sm"
+                <label className="block text-xs font-semibold mb-1">Biography</label>
+                <textarea
+                  rows={4}
+                  value={form.bio}
+                  onChange={(e) => setForm({ ...form, bio: e.target.value })}
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E6E8F4] text-sm"
                 />
               </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">Category</label>
-                <select
-                  value={form.categoryId}
-                  onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E7E9F0] text-sm bg-white"
-                >
-                  <option value="">Select Category</option>
-                  {(categories || []).map((c) => (
-                    <option key={c._id} value={c._id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">Availability</label>
-                <select
-                  value={form.availability}
-                  onChange={(e) => setForm({ ...form, availability: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E7E9F0] text-sm bg-white"
-                >
-                  <option value="Available">Available</option>
-                  <option value="Limited">Limited</option>
-                  <option value="Unavailable">Unavailable</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">Country</label>
-                <input
-                  value={form.country}
-                  onChange={(e) => setForm({ ...form, country: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E7E9F0] text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">City</label>
-                <input
-                  value={form.city}
-                  onChange={(e) => setForm({ ...form, city: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E7E9F0] text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">Starting Price ($)</label>
-                <input
-                  type="number"
-                  value={form.startingPrice}
-                  onChange={(e) => setForm({ ...form, startingPrice: Number(e.target.value) })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E7E9F0] text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">Experience (Years)</label>
-                <input
-                  type="number"
-                  value={form.experienceYears}
-                  onChange={(e) => setForm({ ...form, experienceYears: Number(e.target.value) })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E7E9F0] text-sm"
-                />
-              </div>
+
+              <Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending}>
+                {saveMutation.isPending ? 'Saving...' : 'Save Profile Changes'}
+              </Button>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold mb-1">Skills (comma-separated)</label>
-              <input
-                value={form.skills}
-                onChange={(e) => setForm({ ...form, skills: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#E7E9F0] text-sm"
+            <div className="lg:col-span-5 vyou-card-saas rounded-2xl p-6 h-fit">
+              <IdentityVerificationPanel
+                verification={dash?.verification}
+                defaultCountry={form.country}
+                compact
               />
             </div>
-
-            <div>
-              <label className="block text-xs font-semibold mb-1">Biography</label>
-              <textarea
-                rows={4}
-                value={form.bio}
-                onChange={(e) => setForm({ ...form, bio: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#E7E9F0] text-sm"
-              />
-            </div>
-
-            <Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending}>
-              {saveMutation.isPending ? 'Saving...' : 'Save Profile Changes'}
-            </Button>
-          </div>
-
-          <div className="lg:col-span-4 bg-white border border-[#E7E9F0] rounded-2xl p-6 space-y-4 h-fit">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-base font-bold text-[#17152F] flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#159B72]" /> Identity Verification
-              </h2>
-              <StatusTag status={dash?.verification?.status || 'Not Submitted'} />
-            </div>
-            <p className="text-xs text-[#73778A]">
-              Stored privately for administrator review only. Never exposed on public profile URLs.
-            </p>
-            <input
-              value={verifForm.legalName}
-              onChange={(e) => setVerifForm({ ...verifForm, legalName: e.target.value })}
-              placeholder="Legal full name"
-              className="w-full px-3 py-2 rounded-xl border border-[#E7E9F0] text-sm"
-            />
-            <input
-              value={verifForm.country}
-              onChange={(e) => setVerifForm({ ...verifForm, country: e.target.value })}
-              placeholder="Country"
-              className="w-full px-3 py-2 rounded-xl border border-[#E7E9F0] text-sm"
-            />
-            <select
-              value={verifForm.documentType}
-              onChange={(e) => setVerifForm({ ...verifForm, documentType: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#E7E9F0] text-sm bg-white"
-            >
-              <option value="Passport">Passport</option>
-              <option value="National ID">National ID</option>
-              <option value="Driver License">Driver License</option>
-            </select>
-            <input
-              value={verifForm.documentReference}
-              onChange={(e) => setVerifForm({ ...verifForm, documentReference: e.target.value })}
-              placeholder="Document reference ID"
-              className="w-full px-3 py-2 rounded-xl border border-[#E7E9F0] text-sm"
-            />
-            <Button
-              variant="secondary"
-              onClick={() => verifMutation.mutate()}
-              disabled={verifMutation.isPending}
-              className="w-full"
-            >
-              {verifMutation.isPending ? 'Submitting...' : 'Submit Verification'}
-            </Button>
           </div>
         </div>
       )}
@@ -376,7 +315,7 @@ export const FreelancerSkillsPage: React.FC = () => {
 
   return (
     <DashboardLayout title="My Skills" subtitle="Select skills featured on your profile and matched in discovery">
-      <div className="bg-white border border-[#E7E9F0] rounded-2xl p-6 space-y-5">
+      <div className="vyou-card-saas rounded-2xl p-6 space-y-5">
         <div className="flex flex-wrap gap-2">
           {(allSkills || []).map((sk) => {
             const active = selected.includes(sk.name);
@@ -386,7 +325,7 @@ export const FreelancerSkillsPage: React.FC = () => {
                 type="button"
                 onClick={() => toggleSkill(sk.name)}
                 className={`px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
-                  active ? 'bg-[#5146E5] text-white border-[#5146E5]' : 'border-[#E7E9F0] text-[#17152F] hover:bg-[#F8F9FC]'
+                  active ? 'bg-[#5B4DF0] text-white border-[#5B4DF0]' : 'border-[#E6E8F4] text-[#13112B] hover:bg-[#F7F8FD]'
                 }`}
               >
                 {sk.name}
@@ -413,25 +352,25 @@ export const FreelancerBadgesPage: React.FC = () => {
       {isLoading ? (
         <LoadingSkeleton rows={3} />
       ) : (
-        <div className="bg-white border border-[#E7E9F0] rounded-2xl p-6 space-y-4">
+        <div className="vyou-card-saas rounded-2xl p-6 space-y-4">
           {!badges?.length ? (
             <div className="space-y-3">
-              <p className="text-sm text-[#73778A]">No skill badges earned yet. Pass an assessment with 60%+ score.</p>
-              <Link to="/freelancer/assessments" className="inline-block px-4 py-2 rounded-xl bg-[#5146E5] text-white text-xs font-semibold">
+              <p className="text-sm text-[#676B84]">No skill badges earned yet. Pass an assessment with 60%+ score.</p>
+              <Link to="/freelancer/assessments" className="inline-block px-4 py-2 rounded-xl bg-[#5B4DF0] text-white text-xs font-semibold">
                 Browse Assessments
               </Link>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {badges.map((b) => (
-                <div key={b._id} className="p-4 rounded-xl bg-[#F8F9FC] border border-[#E7E9F0] flex items-center justify-between">
+                <div key={b._id} className="p-4 rounded-xl bg-[#F7F8FD] border border-[#E6E8F4] flex items-center justify-between">
                   <div className="space-y-1">
                     <SkillBadgeMark name={b.name.split(' — ')[0]} tier={b.tier} />
-                    <div className="text-xs text-[#73778A] pt-1">
+                    <div className="text-xs text-[#676B84] pt-1">
                       Awarded {new Date(b.awardedAt).toLocaleDateString()}
                     </div>
                   </div>
-                  <div className="text-lg font-bold font-mono-tabular text-[#17152F]">{b.scorePercentage}%</div>
+                  <div className="text-lg font-bold font-mono-tabular text-[#13112B]">{b.scorePercentage}%</div>
                 </div>
               ))}
             </div>
@@ -454,18 +393,18 @@ export const FreelancerLevelPage: React.FC = () => {
         <LoadingSkeleton rows={3} />
       ) : (
         <div className="space-y-6">
-          <div className="bg-white border border-[#E7E9F0] rounded-2xl p-6 space-y-4">
+          <div className="vyou-card-saas rounded-2xl p-6 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-[#EEEDFF] text-[#5146E5] flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-[#EEEDFF] text-[#5B4DF0] flex items-center justify-center">
                 <TrendingUp className="w-6 h-6" />
               </div>
               <div>
-                <h2 className="font-display text-xl font-bold text-[#17152F]">
+                <h2 className="font-display text-xl font-bold text-[#13112B]">
                   {dash.levelEvaluation?.currentLevel > 0
                     ? `Level ${dash.levelEvaluation.currentLevel} — ${dash.levelEvaluation.levelName}`
                     : 'Unranked (Working toward Level 1)'}
                 </h2>
-                <p className="text-xs text-[#73778A] tabular-nums">
+                <p className="text-xs text-[#676B84] tabular-nums">
                   {dash.levelEvaluation?.completedProjects || 0} completed client-approved projects ·{' '}
                   {dash.levelEvaluation?.averageRating > 0 ? `${dash.levelEvaluation.averageRating.toFixed(1)} rating` : 'No ratings yet'}
                 </p>
@@ -473,30 +412,30 @@ export const FreelancerLevelPage: React.FC = () => {
             </div>
 
             {dash.levelEvaluation?.remainingRequirements?.length > 0 && (
-              <div className="p-4 rounded-xl bg-[#F8F9FC] border border-[#E7E9F0] space-y-1.5">
-                <div className="text-xs font-bold text-[#17152F]">Remaining requirements for next level:</div>
+              <div className="p-4 rounded-xl bg-[#F7F8FD] border border-[#E6E8F4] space-y-1.5">
+                <div className="text-xs font-bold text-[#13112B]">Remaining requirements for next level:</div>
                 {dash.levelEvaluation.remainingRequirements.map((r: string) => (
-                  <div key={r} className="text-xs text-[#73778A] flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#5146E5]" /> {r}
+                  <div key={r} className="text-xs text-[#676B84] flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#5B4DF0]" /> {r}
                   </div>
                 ))}
               </div>
             )}
           </div>
 
-          <div className="bg-white border border-[#E7E9F0] rounded-2xl p-6 space-y-4">
-            <h3 className="font-display text-base font-bold text-[#17152F] flex items-center gap-2">
-              <Award className="w-4 h-4 text-[#5146E5]" /> All Level Thresholds
+          <div className="vyou-card-saas rounded-2xl p-6 space-y-4">
+            <h3 className="font-display text-base font-bold text-[#13112B] flex items-center gap-2">
+              <Award className="w-4 h-4 text-[#5B4DF0]" /> All Level Thresholds
             </h3>
-            <div className="divide-y divide-[#E7E9F0]">
+            <div className="divide-y divide-[#E6E8F4]">
               {(dash.levels || []).map((lvl: any) => (
                 <div key={lvl.level} className="py-3 flex items-center justify-between gap-4 text-sm">
                   <div>
-                    <span className="font-bold text-[#5146E5] mr-2">Level {lvl.level}</span>
-                    <span className="font-semibold text-[#17152F]">{lvl.name}</span>
-                    <p className="text-xs text-[#73778A]">{lvl.description}</p>
+                    <span className="font-bold text-[#5B4DF0] mr-2">Level {lvl.level}</span>
+                    <span className="font-semibold text-[#13112B]">{lvl.name}</span>
+                    <p className="text-xs text-[#676B84]">{lvl.description}</p>
                   </div>
-                  <div className="text-right text-xs font-mono-tabular text-[#73778A] shrink-0">
+                  <div className="text-right text-xs font-mono-tabular text-[#676B84] shrink-0">
                     {lvl.level === 1 ? 'Eligibility' : `${lvl.minProjects}+ projects · ${lvl.minRating.toFixed(1)}+`}
                   </div>
                 </div>

@@ -78,15 +78,20 @@ router.patch('/users/:id/status', async (req: AuthenticatedRequest, res) => {
 router.get('/verifications', async (_req, res) => {
   const [verifs, users] = await Promise.all([db.find('identityVerifications', {}), db.find('users', {})]);
   const userMap = new Map(users.map((u) => [u._id, u]));
-  const data = verifs.map((v) => {
-    const u = userMap.get(v.userId);
-    return {
-      ...v,
-      userFullName: u?.fullName || 'Unknown',
-      username: u?.username || '',
-      email: u?.email || '',
-    };
-  });
+  const data = verifs
+    .sort((a, b) => (a.status === 'Pending' ? -1 : 1) - (b.status === 'Pending' ? -1 : 1))
+    .map((v) => {
+      const u = userMap.get(v.userId);
+      return {
+        ...v,
+        userFullName: u?.fullName || 'Unknown',
+        username: u?.username || '',
+        email: u?.email || '',
+        cnicFrontUrl: v.cnicFrontFileId ? `/api/v1/uploads/files/${v.cnicFrontFileId}` : null,
+        cnicBackUrl: v.cnicBackFileId ? `/api/v1/uploads/files/${v.cnicBackFileId}` : null,
+        selfieUrl: v.selfieFileId ? `/api/v1/uploads/files/${v.selfieFileId}` : null,
+      };
+    });
   return res.json({ success: true, message: 'Verifications fetched', data });
 });
 

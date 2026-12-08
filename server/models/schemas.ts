@@ -83,6 +83,9 @@ const IdentityVerificationSchema = new Schema(
     country: { type: String, required: true },
     documentType: { type: String, required: true },
     documentReference: { type: String, required: true },
+    cnicFrontFileId: { type: String, default: '' },
+    cnicBackFileId: { type: String, default: '' },
+    selfieFileId: { type: String, default: '' },
     additionalInfo: { type: String, default: '' },
     status: {
       type: String,
@@ -211,6 +214,8 @@ const PortfolioProjectSchema = new Schema(
     description: { type: String, required: true },
     category: { type: String, required: true },
     skills: [{ type: String }],
+    assetKind: { type: String, enum: ['portfolio', 'certificate'], default: 'portfolio' },
+    fileId: { type: String, default: '' },
     thumbnailUrl: { type: String, default: '' },
     fileUrl: { type: String, default: '' },
     fileMimeType: { type: String, default: '' },
@@ -399,11 +404,33 @@ const AdminAuditLogSchema = new Schema(
   { timestamps: true }
 );
 
+const UploadedFileSchema = new Schema(
+  {
+    ownerId: { type: String, required: true, index: true },
+    category: {
+      type: String,
+      enum: ['portfolio_image', 'portfolio_pdf', 'certificate', 'cnic_front', 'cnic_back', 'identity_selfie'],
+      required: true,
+      index: true,
+    },
+    isPrivate: { type: Boolean, required: true, default: false },
+    storageProvider: { type: String, enum: ['vercel_blob', 'local'], required: true },
+    blobUrl: { type: String, default: '' },
+    blobPathname: { type: String, default: '' },
+    localPath: { type: String, default: '' },
+    mimeType: { type: String, required: true },
+    sizeBytes: { type: Number, required: true },
+    verifiedSignature: { type: Boolean, default: true },
+    deletedAt: { type: Date, default: null },
+  },
+  { timestamps: true }
+);
+
 const PlatformSettingSchema = new Schema(
   {
     scoringThresholds: { type: Schema.Types.Mixed, required: true },
     globalPortfolioBytesLimit: { type: Number, default: 510 * 1024 * 1024 },
-    maxPortfolioFileBytes: { type: Number, default: 10 * 1024 * 1024 },
+    maxPortfolioFileBytes: { type: Number, default: 8 * 1024 * 1024 },
     maxPortfolioEntries: { type: Number, default: 20 },
   },
   { timestamps: true }
@@ -442,5 +469,6 @@ export const MongooseModels = {
   SavedFreelancer: mongoose.models.SavedFreelancer || mongoose.model('SavedFreelancer', SavedFreelancerSchema),
   Report: mongoose.models.Report || mongoose.model('Report', ReportSchema),
   AdminAuditLog: mongoose.models.AdminAuditLog || mongoose.model('AdminAuditLog', AdminAuditLogSchema),
+  UploadedFile: mongoose.models.UploadedFile || mongoose.model('UploadedFile', UploadedFileSchema),
   PlatformSetting: mongoose.models.PlatformSetting || mongoose.model('PlatformSetting', PlatformSettingSchema),
 };

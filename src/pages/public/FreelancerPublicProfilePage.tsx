@@ -43,27 +43,29 @@ export const FreelancerPublicProfilePage: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen bg-[#F8F9FC] flex flex-col">
+    <div className="min-h-screen bg-[#F7F8FD] flex flex-col">
       <Navbar />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-10 space-y-8">
-        <Link to="/explore" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#73778A] hover:text-[#17152F]">
+        <Link to="/explore" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#676B84] hover:text-[#13112B]">
           <ArrowLeft className="w-4 h-4" /> Back to Explore Freelancers
         </Link>
 
         {isLoading ? (
           <LoadingSkeleton rows={4} />
         ) : error || !profile ? (
-          <EmptyState title="Freelancer not found" description="This profile may not exist or is currently unavailable." />
+          <EmptyState title="Freelancer not found" description="This profile may not exist or is pending identity approval." />
         ) : (
           <>
             {/* Top Identity Banner */}
-            <section className="bg-white border border-[#E7E9F0] rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <section className="vyou-card-saas rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="flex flex-col sm:flex-row sm:items-center gap-6">
                 <AvatarRenderer
                   config={profile.avatarConfig}
                   size={128}
                   roundedClassName="rounded-2xl"
+                  interactive
+                  mood="wave"
                   alt={profile.fullName}
                 />
                 <div className="space-y-2">
@@ -218,22 +220,25 @@ export const FreelancerPublicProfilePage: React.FC = () => {
                 <h2 className="font-display text-xl font-bold text-[#17152F]">Portfolio</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {profile.portfolio.map((item: any) => (
-                    <div key={item._id} className="bg-white border border-[#E7E9F0] rounded-2xl overflow-hidden flex flex-col">
+                    <div key={item._id} className="vyou-card-saas rounded-2xl overflow-hidden flex flex-col">
                       {item.thumbnailUrl && (
                         <img
                           src={item.thumbnailUrl}
                           alt={item.title}
                           referrerPolicy="no-referrer"
-                          className="w-full h-44 object-cover border-b border-[#E7E9F0]"
+                          className="w-full h-44 object-cover border-b border-[#E6E8F4]"
                         />
                       )}
                       <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
                         <div>
-                          <div className="text-xs text-[#73778A]">
-                            {item.category} · {item.projectDate}
+                          <div className="flex items-center justify-between gap-2 text-xs text-[#676B84]">
+                            <span>{item.category} · {item.projectDate}</span>
+                            {item.assetKind === 'certificate' && (
+                              <span className="font-semibold text-[#5B4DF0]">Certificate</span>
+                            )}
                           </div>
-                          <h3 className="font-display text-base font-bold text-[#17152F] mt-1">{item.title}</h3>
-                          <p className="text-xs text-[#73778A] mt-1.5 leading-relaxed">{item.description}</p>
+                          <h3 className="font-display text-base font-bold text-[#13112B] mt-1">{item.title}</h3>
+                          <p className="text-xs text-[#676B84] mt-1.5 leading-relaxed">{item.description}</p>
                         </div>
                         <div className="flex flex-wrap gap-3 pt-2">
                           {item.externalUrl && (

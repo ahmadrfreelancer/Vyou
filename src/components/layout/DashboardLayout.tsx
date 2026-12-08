@@ -106,17 +106,22 @@ export const DashboardLayout: React.FC<{
   };
 
   const SidebarContent = (
-    <div className="flex flex-col h-full bg-white border-r border-[#E7E9F0]">
-      <div className="h-16 px-5 border-b border-[#E7E9F0] flex items-center justify-between">
-        <Link to="/" className="font-display text-xl font-extrabold tracking-tight text-[#17152F]">
-          v<span className="text-[#5146E5]">You</span>
+    <div className="flex flex-col h-full bg-white border-r border-[#E6E8F4]">
+      <div className="h-16 px-5 border-b border-[#E6E8F4] flex items-center justify-between">
+        <Link to="/" className="inline-flex items-center gap-2 font-display text-xl font-extrabold tracking-tight text-[#13112B]">
+          <span className="w-6 h-6 rounded-md bg-[#5B4DF0] text-white inline-flex items-center justify-center text-xs font-black">
+            v
+          </span>
+          <span>
+            v<span className="text-[#5B4DF0]">You</span>
+          </span>
         </Link>
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#73778A]">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#676B84]">
           {user?.role}
         </span>
       </div>
 
-      <div className="p-4 border-b border-[#E7E9F0] flex items-center gap-3">
+      <div className="p-4 border-b border-[#E6E8F4] flex items-center gap-3">
         <AvatarRenderer
           config={avatar?.avatarConfig || profile?.avatarConfig}
           size={42}
@@ -124,8 +129,8 @@ export const DashboardLayout: React.FC<{
           alt={user?.fullName || 'User avatar'}
         />
         <div className="min-w-0">
-          <div className="text-sm font-bold text-[#17152F] truncate">{user?.fullName}</div>
-          <div className="text-xs text-[#73778A] truncate">@{user?.username}</div>
+          <div className="text-sm font-bold text-[#13112B] truncate">{user?.fullName}</div>
+          <div className="text-xs text-[#676B84] truncate">@{user?.username}</div>
         </div>
       </div>
 
@@ -140,8 +145,8 @@ export const DashboardLayout: React.FC<{
               onClick={() => setSidebarOpen(false)}
               className={`flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
                 active
-                  ? 'bg-[#EEEDFF] text-[#5146E5] font-semibold'
-                  : 'text-[#73778A] hover:text-[#17152F] hover:bg-[#F8F9FC]'
+                  ? 'bg-[#EEEDFF] text-[#5B4DF0] font-semibold'
+                  : 'text-[#676B84] hover:text-[#13112B] hover:bg-[#F7F8FD]'
               }`}
             >
               <span className="flex items-center gap-2.5 min-w-0">
@@ -149,7 +154,7 @@ export const DashboardLayout: React.FC<{
                 <span className="truncate">{item.label}</span>
               </span>
               {isNotif && unreadNotifications > 0 && (
-                <span className="px-1.5 py-0.5 rounded-md bg-[#5146E5] text-white text-[11px] font-semibold tabular-nums">
+                <span className="px-1.5 py-0.5 rounded-md bg-[#5B4DF0] text-white text-[11px] font-semibold tabular-nums">
                   {unreadNotifications}
                 </span>
               )}
@@ -158,10 +163,10 @@ export const DashboardLayout: React.FC<{
         })}
       </nav>
 
-      <div className="p-3 border-t border-[#E7E9F0] space-y-1">
+      <div className="p-3 border-t border-[#E6E8F4] space-y-1">
         <Link
           to="/explore"
-          className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-[#73778A] hover:text-[#17152F] hover:bg-[#F8F9FC]"
+          className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-[#676B84] hover:text-[#13112B] hover:bg-[#F7F8FD]"
         >
           <Compass className="w-4 h-4" />
           <span>Public Marketplace</span>
@@ -179,7 +184,7 @@ export const DashboardLayout: React.FC<{
   );
 
   return (
-    <div className="min-h-screen bg-[#F8F9FC] flex">
+    <div className="min-h-screen bg-[#F7F8FD] flex">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">{SidebarContent}</aside>
 
@@ -197,19 +202,19 @@ export const DashboardLayout: React.FC<{
 
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E7E9F0] px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-xl border-b border-[#E6E8F4] px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-[#17152F] hover:bg-[#F8F9FC] cursor-pointer"
+              className="lg:hidden p-2 rounded-lg text-[#13112B] hover:bg-[#F7F8FD] cursor-pointer"
               aria-label="Open sidebar"
             >
               {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
             <div className="min-w-0">
-              <h1 className="font-display text-lg font-bold text-[#17152F] truncate">{title}</h1>
-              {subtitle && <p className="text-xs text-[#73778A] truncate">{subtitle}</p>}
+              <h1 className="font-display text-lg font-bold text-[#13112B] truncate">{title}</h1>
+              {subtitle && <p className="text-xs text-[#676B84] truncate">{subtitle}</p>}
             </div>
           </div>
           {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}

@@ -7,7 +7,8 @@ import { apiRequest } from '../../services/api';
 import { AvatarCreator } from '../../components/avatar/AvatarCreator';
 import { AvatarRenderer } from '../../components/avatar/AvatarRenderer';
 import { AvatarConfig, DEFAULT_AVATAR_CONFIG } from '../../components/avatar/avatarOptions';
-import { Button, LoadingSkeleton, StatusTag } from '../../components/common/UI';
+import { Button, LoadingSkeleton, VerificationGateBanner } from '../../components/common/UI';
+import { IdentityVerificationPanel } from '../../components/verification/IdentityVerificationPanel';
 import { useAuth, useToast } from '../../context/AuthContext';
 
 const STEPS = [
@@ -25,7 +26,7 @@ const STEPS = [
 ];
 
 export const FreelancerOnboardingPage: React.FC = () => {
-  const { user, refreshSession } = useAuth();
+  const { user, verificationStatus, refreshSession } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -52,12 +53,6 @@ export const FreelancerOnboardingPage: React.FC = () => {
   const [skillsText, setSkillsText] = useState('');
   const [avatarConfig, setAvatarConfig] = useState<AvatarConfig>({ ...DEFAULT_AVATAR_CONFIG });
 
-  // Identity fields
-  const [legalName, setLegalName] = useState('');
-  const [docCountry, setDocCountry] = useState('');
-  const [docType, setDocType] = useState<'Passport' | 'National ID' | 'Driver License'>('Passport');
-  const [docRef, setDocRef] = useState('');
-
   useEffect(() => {
     if (dash?.profile) {
       setStep(Number(dash.profile.onboardingStep || 1));
@@ -73,7 +68,6 @@ export const FreelancerOnboardingPage: React.FC = () => {
     }
     if (user) {
       setFullName(user.fullName || '');
-      setLegalName(user.fullName || '');
     }
     if (dash?.avatar?.avatarConfig) {
       setAvatarConfig(dash.avatar.avatarConfig);
@@ -103,24 +97,6 @@ export const FreelancerOnboardingPage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['freelancer', 'dashboard'] });
       refreshSession();
     },
-  });
-
-  const submitVerificationMutation = useMutation({
-    mutationFn: () =>
-      apiRequest('/verification/submit', {
-        method: 'POST',
-        body: JSON.stringify({
-          legalName,
-          country: docCountry || country || 'United States',
-          documentType: docType,
-          documentReference: docRef,
-        }),
-      }),
-    onSuccess: (res) => {
-      toast(res.message);
-      queryClient.invalidateQueries({ queryKey: ['freelancer', 'dashboard'] });
-    },
-    onError: (err: any) => toast(err.message || 'Verification failed', 'error'),
   });
 
   const saveCurrentStep = async (nextStep: number, activate = false) => {
@@ -172,8 +148,10 @@ export const FreelancerOnboardingPage: React.FC = () => {
       }
     >
       <div className="space-y-6">
+        <VerificationGateBanner status={dash?.verification?.status || verificationStatus} />
+
         {/* Progress Stepper */}
-        <div className="bg-white border border-[#E7E9F0] rounded-2xl p-4 overflow-x-auto">
+        <div className="vyou-card-saas rounded-2xl p-4 overflow-x-auto">
           <div className="flex items-center gap-2 min-w-max">
             {STEPS.map((label, idx) => {
               const sNum = idx + 1;
@@ -186,10 +164,10 @@ export const FreelancerOnboardingPage: React.FC = () => {
                   onClick={() => setStep(sNum)}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#5146E5] text-white'
+                      ? 'bg-[#5B4DF0] text-white'
                       : done
                       ? 'bg-[#159B72]/10 text-[#159B72]'
-                      : 'bg-[#F8F9FC] text-[#73778A] hover:text-[#17152F]'
+                      : 'bg-[#F7F8FD] text-[#676B84] hover:text-[#13112B]'
                   }`}
                 >
                   {done ? <Check className="w-3.5 h-3.5" /> : <span>{sNum}.</span>}
@@ -201,27 +179,43 @@ export const FreelancerOnboardingPage: React.FC = () => {
         </div>
 
         {/* Step Content */}
-        <div className="bg-white border border-[#E7E9F0] rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="vyou-card-saas rounded-2xl p-6 sm:p-8 space-y-6">
           {step === 1 && (
-            <div className="max-w-2xl space-y-4">
-              <h2 className="font-display text-2xl font-bold text-[#17152F]">Welcome to vYou, {user?.fullName}</h2>
-              <p className="text-sm text-[#73778A] leading-relaxed">
-                This 11-step guide helps you establish your digital avatar, verify your identity privately, demonstrate
-                skills through assessments, and publish your freelancer presence. You can save progress anytime and
-                return later.
-              </p>
+            <div className="flex flex-col md:flex-row md:items-center gap-8">
+              <div className="shrink-0 flex justify-center">
+                <AvatarRenderer
+                  config={avatarConfig}
+                  size={156}
+                  roundedClassName="rounded-3xl"
+                  interactive
+                  mood="wave"
+                  alt="Onboarding welcome avatar"
+                />
+              </div>
+              <div className="max-w-2xl space-y-3">
+                <h2 className="font-display text-2xl font-bold text-[#13112B]">Welcome to vYou, {user?.fullName}</h2>
+                <p className="text-sm text-[#676B84] leading-relaxed">
+                  This 11-step onboarding flow walks you through establishing your interactive digital avatar, uploading
+                  private CNIC front, CNIC back, and selfie verification photos for admin approval, demonstrating skills
+                  through assessments, and publishing your freelancer presence.
+                </p>
+                <p className="text-xs text-[#5B4DF0] font-semibold">
+                  Note: Your profile appears on Explore and selling unlocks once an administrator approves your identity
+                  submission in Step 4.
+                </p>
+              </div>
             </div>
           )}
 
           {step === 2 && (
             <div className="max-w-xl space-y-4">
-              <h2 className="font-display text-xl font-bold text-[#17152F]">Personal Information</h2>
+              <h2 className="font-display text-xl font-bold text-[#13112B]">Personal Information</h2>
               <div>
                 <label className="block text-xs font-semibold mb-1">Display Full Name</label>
                 <input
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E9F0] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6E8F4] text-sm"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -230,8 +224,8 @@ export const FreelancerOnboardingPage: React.FC = () => {
                   <input
                     value={country}
                     onChange={(e) => setCountry(e.target.value)}
-                    placeholder="e.g. Germany"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E9F0] text-sm"
+                    placeholder="e.g. Pakistan"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6E8F4] text-sm"
                   />
                 </div>
                 <div>
@@ -239,8 +233,8 @@ export const FreelancerOnboardingPage: React.FC = () => {
                   <input
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    placeholder="e.g. Berlin"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E9F0] text-sm"
+                    placeholder="e.g. Lahore"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6E8F4] text-sm"
                   />
                 </div>
               </div>
@@ -249,7 +243,7 @@ export const FreelancerOnboardingPage: React.FC = () => {
                 <input
                   value={languagesText}
                   onChange={(e) => setLanguagesText(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E9F0] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6E8F4] text-sm"
                 />
               </div>
             </div>
@@ -257,7 +251,7 @@ export const FreelancerOnboardingPage: React.FC = () => {
 
           {step === 3 && (
             <div className="max-w-2xl space-y-4">
-              <h2 className="font-display text-xl font-bold text-[#17152F]">Professional Category & Rate</h2>
+              <h2 className="font-display text-xl font-bold text-[#13112B]">Professional Category & Rate</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {(categories || []).map((c) => (
                   <button
@@ -265,11 +259,11 @@ export const FreelancerOnboardingPage: React.FC = () => {
                     type="button"
                     onClick={() => setCategoryId(c._id)}
                     className={`p-3.5 rounded-xl border text-left cursor-pointer ${
-                      categoryId === c._id ? 'border-[#5146E5] bg-[#EEEDFF]/60' : 'border-[#E7E9F0]'
+                      categoryId === c._id ? 'border-[#5B4DF0] bg-[#EEEDFF]/60' : 'border-[#E6E8F4]'
                     }`}
                   >
-                    <div className="text-sm font-bold text-[#17152F]">{c.name}</div>
-                    <div className="text-xs text-[#73778A] mt-0.5 line-clamp-2">{c.description}</div>
+                    <div className="text-sm font-bold text-[#13112B]">{c.name}</div>
+                    <div className="text-xs text-[#676B84] mt-0.5 line-clamp-2">{c.description}</div>
                   </button>
                 ))}
               </div>
@@ -281,7 +275,7 @@ export const FreelancerOnboardingPage: React.FC = () => {
                     min={10}
                     value={startingPrice}
                     onChange={(e) => setStartingPrice(Number(e.target.value))}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E9F0] text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6E8F4] text-sm"
                   />
                 </div>
                 <div>
@@ -291,7 +285,7 @@ export const FreelancerOnboardingPage: React.FC = () => {
                     min={0}
                     value={experienceYears}
                     onChange={(e) => setExperienceYears(Number(e.target.value))}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E9F0] text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6E8F4] text-sm"
                   />
                 </div>
               </div>
@@ -299,69 +293,12 @@ export const FreelancerOnboardingPage: React.FC = () => {
           )}
 
           {step === 4 && (
-            <div className="max-w-xl space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-xl font-bold text-[#17152F]">Identity Verification (Private)</h2>
-                <StatusTag status={dash?.verification?.status || 'Not Submitted'} />
-              </div>
-              <p className="text-xs text-[#73778A]">
-                Identity submissions are reviewed privately by platform administrators and are never exposed on public
-                profiles.
-              </p>
-              <div>
-                <label className="block text-xs font-semibold mb-1">Legal Full Name</label>
-                <input
-                  value={legalName}
-                  onChange={(e) => setLegalName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E9F0] text-sm"
-                />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Issuing Country</label>
-                  <input
-                    value={docCountry}
-                    onChange={(e) => setDocCountry(e.target.value)}
-                    placeholder={country || 'Country'}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E9F0] text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Document Type</label>
-                  <select
-                    value={docType}
-                    onChange={(e) => setDocType(e.target.value as any)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E9F0] text-sm bg-white"
-                  >
-                    <option value="Passport">Passport</option>
-                    <option value="National ID">National ID</option>
-                    <option value="Driver License">Driver License</option>
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">Document Reference / Submission ID</label>
-                <input
-                  value={docRef}
-                  onChange={(e) => setDocRef(e.target.value)}
-                  placeholder="Enter ID reference number"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E9F0] text-sm"
-                />
-              </div>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => submitVerificationMutation.mutate()}
-                disabled={submitVerificationMutation.isPending}
-              >
-                {submitVerificationMutation.isPending ? 'Submitting...' : 'Submit Identity for Review'}
-              </Button>
-            </div>
+            <IdentityVerificationPanel verification={dash?.verification} defaultCountry={country} />
           )}
 
           {step === 5 && (
             <div className="space-y-4">
-              <h2 className="font-display text-xl font-bold text-[#17152F]">Create Your Digital Avatar</h2>
+              <h2 className="font-display text-xl font-bold text-[#13112B]">Create Your Digital Avatar</h2>
               <AvatarCreator
                 value={avatarConfig}
                 status={dash?.avatar?.status || 'Draft'}
@@ -382,27 +319,27 @@ export const FreelancerOnboardingPage: React.FC = () => {
 
           {step === 6 && (
             <div className="max-w-xl space-y-4">
-              <h2 className="font-display text-xl font-bold text-[#17152F]">Skills Selection</h2>
-              <p className="text-xs text-[#73778A]">List your primary technical and creative skills (comma-separated).</p>
+              <h2 className="font-display text-xl font-bold text-[#13112B]">Skills Selection</h2>
+              <p className="text-xs text-[#676B84]">List your primary technical and creative skills (comma-separated).</p>
               <input
                 value={skillsText}
                 onChange={(e) => setSkillsText(e.target.value)}
                 placeholder="e.g. Figma, Design Systems, Wireframing, Accessibility"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E9F0] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6E8F4] text-sm"
               />
             </div>
           )}
 
           {step === 7 && (
             <div className="max-w-xl space-y-4">
-              <h2 className="font-display text-xl font-bold text-[#17152F]">Skill Assessments</h2>
-              <p className="text-sm text-[#73778A]">
-                You currently have <strong className="text-[#17152F]">{dash?.badges?.length || 0}</strong> earned badge(s).
+              <h2 className="font-display text-xl font-bold text-[#13112B]">Skill Assessments</h2>
+              <p className="text-sm text-[#676B84]">
+                You currently have <strong className="text-[#13112B]">{dash?.badges?.length || 0}</strong> earned badge(s).
                 Pass at least one assessment to qualify for Level 1.
               </p>
               <Link
                 to="/freelancer/assessments"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#5146E5] text-white text-sm font-semibold"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#5B4DF0] text-white text-sm font-semibold"
               >
                 Open Assessments Center
               </Link>
@@ -411,14 +348,14 @@ export const FreelancerOnboardingPage: React.FC = () => {
 
           {step === 8 && (
             <div className="max-w-xl space-y-4">
-              <h2 className="font-display text-xl font-bold text-[#17152F]">Portfolio</h2>
-              <p className="text-sm text-[#73778A]">
-                You currently have <strong className="text-[#17152F]">{dash?.portfolioCount || 0}</strong> portfolio
-                entry(s). Upload images, PDFs, or case study links.
+              <h2 className="font-display text-xl font-bold text-[#13112B]">Portfolio & Certificates</h2>
+              <p className="text-sm text-[#676B84]">
+                You currently have <strong className="text-[#13112B]">{dash?.portfolioCount || 0}</strong> portfolio
+                entry(s). Upload images (up to 5 MB), PDFs (up to 8 MB), certificates (up to 5 MB), or case study links.
               </p>
               <Link
                 to="/freelancer/portfolio"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#5146E5] text-white text-sm font-semibold"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#5B4DF0] text-white text-sm font-semibold"
               >
                 Manage Portfolio
               </Link>
@@ -427,14 +364,14 @@ export const FreelancerOnboardingPage: React.FC = () => {
 
           {step === 9 && (
             <div className="max-w-xl space-y-4">
-              <h2 className="font-display text-xl font-bold text-[#17152F]">Professional Title & Bio</h2>
+              <h2 className="font-display text-xl font-bold text-[#13112B]">Professional Title & Bio</h2>
               <div>
                 <label className="block text-xs font-semibold mb-1">Headline Title</label>
                 <input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Senior UI/UX & Design Systems Architect"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E9F0] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6E8F4] text-sm"
                 />
               </div>
               <div>
@@ -444,7 +381,7 @@ export const FreelancerOnboardingPage: React.FC = () => {
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   placeholder="Describe your specialty, workflow, and outcomes you deliver for clients..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E9F0] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6E8F4] text-sm"
                 />
               </div>
             </div>
@@ -452,27 +389,28 @@ export const FreelancerOnboardingPage: React.FC = () => {
 
           {step === 10 && (
             <div className="max-w-2xl space-y-4">
-              <h2 className="font-display text-xl font-bold text-[#17152F]">Profile Preview</h2>
-              <div className="p-5 rounded-2xl bg-[#F8F9FC] border border-[#E7E9F0] flex items-center gap-4">
-                <AvatarRenderer config={avatarConfig} size={80} roundedClassName="rounded-2xl" alt={fullName} />
+              <h2 className="font-display text-xl font-bold text-[#13112B]">Profile Preview</h2>
+              <div className="p-5 rounded-2xl bg-[#F7F8FD] border border-[#E6E8F4] flex items-center gap-4">
+                <AvatarRenderer config={avatarConfig} size={80} roundedClassName="rounded-2xl" interactive alt={fullName} />
                 <div>
-                  <div className="text-lg font-bold text-[#17152F]">{fullName}</div>
-                  <div className="text-sm text-[#73778A]">{title || 'Freelancer'}</div>
-                  <div className="text-xs text-[#5146E5] font-semibold mt-1">
+                  <div className="text-lg font-bold text-[#13112B]">{fullName}</div>
+                  <div className="text-sm text-[#676B84]">{title || 'Freelancer'}</div>
+                  <div className="text-xs text-[#5B4DF0] font-semibold mt-1">
                     Starting at ${startingPrice} · {country || 'Global'}
                   </div>
                 </div>
               </div>
-              <p className="text-xs text-[#73778A]">{bio || 'No biography entered yet.'}</p>
+              <p className="text-xs text-[#676B84]">{bio || 'No biography entered yet.'}</p>
             </div>
           )}
 
           {step === 11 && (
             <div className="max-w-xl space-y-4">
-              <h2 className="font-display text-2xl font-bold text-[#17152F]">Ready to Activate Your Profile</h2>
-              <p className="text-sm text-[#73778A] leading-relaxed">
-                Activating your profile makes you discoverable in the Explore Freelancers directory so clients can view
-                your avatar, portfolio, services, and verified badges.
+              <h2 className="font-display text-2xl font-bold text-[#13112B]">Ready to Activate Your Profile</h2>
+              <p className="text-sm text-[#676B84] leading-relaxed">
+                Activating your profile completes onboarding. Once an administrator approves your Step 4 CNIC & selfie
+                verification, your profile becomes visible on Explore Freelancers and you can publish services and submit
+                proposals.
               </p>
               <Button onClick={() => saveCurrentStep(11, true)} disabled={saveProfileMutation.isPending}>
                 Activate Profile & Go to Dashboard
@@ -481,7 +419,7 @@ export const FreelancerOnboardingPage: React.FC = () => {
           )}
 
           {/* Footer Stepper Controls */}
-          <div className="pt-6 border-t border-[#E7E9F0] flex items-center justify-between">
+          <div className="pt-6 border-t border-[#E6E8F4] flex items-center justify-between">
             <Button
               type="button"
               variant="outline"

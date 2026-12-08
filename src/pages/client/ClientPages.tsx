@@ -40,7 +40,7 @@ export const ClientDashboardPage: React.FC = () => {
               { label: 'Hired Freelancers', value: data.stats.hiredFreelancers, icon: <Users className="w-4 h-4 text-[#159B72]" /> },
               { label: 'Completed Projects', value: data.stats.completedProjects, icon: <CheckCircle2 className="w-4 h-4 text-[#159B72]" /> },
             ].map((kpi) => (
-              <div key={kpi.label} className="bg-white border border-[#E7E9F0] rounded-2xl p-5 space-y-2">
+              <div key={kpi.label} className="bg-white border border-[#E6E8F4] shadow-[0_10px_30px_-14px_rgba(23,21,47,0.07)] rounded-2xl p-5 space-y-2">
                 <div className="flex items-center justify-between text-xs font-medium text-[#73778A]">
                   <span>{kpi.label}</span>
                   {kpi.icon}
@@ -50,7 +50,7 @@ export const ClientDashboardPage: React.FC = () => {
             ))}
           </div>
 
-          <div className="bg-white border border-[#E7E9F0] rounded-2xl p-6 space-y-4">
+          <div className="bg-white border border-[#E6E8F4] shadow-[0_10px_30px_-14px_rgba(23,21,47,0.07)] rounded-2xl p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-base font-bold text-[#17152F]">Recent Activity</h2>
               <Link to="/client/notifications" className="text-xs font-semibold text-[#5146E5]">
@@ -123,7 +123,7 @@ export const ClientProfilePage: React.FC = () => {
       {isLoading ? (
         <LoadingSkeleton rows={3} />
       ) : (
-        <div className="bg-white border border-[#E7E9F0] rounded-2xl p-6 max-w-2xl space-y-4">
+        <div className="bg-white border border-[#E6E8F4] shadow-[0_10px_30px_-14px_rgba(23,21,47,0.07)] rounded-2xl p-6 max-w-2xl space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <input
               value={form.displayName}
@@ -274,7 +274,7 @@ export const ClientCreateProjectPage: React.FC = () => {
           e.preventDefault();
           createMutation.mutate();
         }}
-        className="bg-white border border-[#E7E9F0] rounded-2xl p-6 max-w-2xl space-y-4"
+        className="bg-white border border-[#E6E8F4] shadow-[0_10px_30px_-14px_rgba(23,21,47,0.07)] rounded-2xl p-6 max-w-2xl space-y-4"
       >
         <div>
           <label className="block text-xs font-semibold mb-1">Project Title</label>
@@ -407,7 +407,7 @@ export const ClientProjectsPage: React.FC = () => {
       ) : (
         <div className="space-y-4">
           {projects.map((p) => (
-            <div key={p._id} className="bg-white border border-[#E7E9F0] rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
+            <div key={p._id} className="bg-white border border-[#E6E8F4] shadow-[0_10px_30px_-14px_rgba(23,21,47,0.07)] rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-1 max-w-2xl">
                 <div className="flex items-center gap-2">
                   <StatusTag status={p.status} />
@@ -467,7 +467,7 @@ export const ClientProposalsPage: React.FC = () => {
       ) : (
         <div className="space-y-4">
           {proposals.map((pr) => (
-            <div key={pr._id} className="bg-white border border-[#E7E9F0] rounded-2xl p-6 space-y-4">
+            <div key={pr._id} className="bg-white border border-[#E6E8F4] shadow-[0_10px_30px_-14px_rgba(23,21,47,0.07)] rounded-2xl p-6 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
                   <AvatarRenderer
@@ -603,7 +603,7 @@ export const ClientHiredPage: React.FC = () => {
       ) : (
         <div className="space-y-4">
           {contracts.map((c) => (
-            <div key={c._id} className="bg-white border border-[#E7E9F0] rounded-2xl p-6 space-y-4">
+            <div key={c._id} className="bg-white border border-[#E6E8F4] shadow-[0_10px_30px_-14px_rgba(23,21,47,0.07)] rounded-2xl p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5">
                   <AvatarRenderer

@@ -9,6 +9,7 @@ import { getAllowedOriginHosts, verifyOriginOnMutation } from './middleware/auth
 import adminRoutes from './routes/adminRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import marketplaceRoutes from './routes/marketplaceRoutes.js';
+import uploadRoutes from './routes/uploadRoutes.js';
 import workflowRoutes from './routes/workflowRoutes.js';
 
 export function createApp() {
@@ -76,6 +77,7 @@ export function createApp() {
   app.use('/api/v1', verifyOriginOnMutation);
 
   app.use('/api/v1/auth', authRoutes);
+  app.use('/api/v1', uploadRoutes);
   app.use('/api/v1', marketplaceRoutes);
   app.use('/api/v1', workflowRoutes);
   app.use('/api/v1/admin', adminRoutes);
@@ -88,7 +90,7 @@ export function createApp() {
   // JSON error handler for Multer, CORS, and unexpected errors
   app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     if (err?.code === 'LIMIT_FILE_SIZE') {
-      return res.status(400).json({ success: false, message: 'File exceeds maximum allowed size (10 MB).' });
+      return res.status(400).json({ success: false, message: 'File exceeds maximum allowed size (8 MB).' });
     }
     if (err?.message === 'Not allowed by CORS') {
       return res.status(403).json({ success: false, message: 'Origin not allowed by CORS' });

@@ -69,7 +69,7 @@ test('evaluateFreelancerLevel enforces eligibility, excludes cancelled/duplicate
   assert.equal(lvl2.levelName, 'Experienced Freelancer');
 });
 
-test('validatePortfolioUpload enforces MIME types, 10MB file limit, 20 items cap, and 510MB global budget', () => {
+test('validatePortfolioUpload enforces MIME types, 5MB image / 8MB PDF limits, 20 items cap, and 510MB global budget', () => {
   assert.equal(
     validatePortfolioUpload({
       fileSizeBytes: 2 * 1024 * 1024,
@@ -82,8 +82,28 @@ test('validatePortfolioUpload enforces MIME types, 10MB file limit, 20 items cap
 
   assert.equal(
     validatePortfolioUpload({
-      fileSizeBytes: 11 * 1024 * 1024,
+      fileSizeBytes: 6 * 1024 * 1024,
       mimeType: 'image/png',
+      currentEntriesCount: 1,
+      currentGlobalBytes: 0,
+    }).ok,
+    false
+  );
+
+  assert.equal(
+    validatePortfolioUpload({
+      fileSizeBytes: 7 * 1024 * 1024,
+      mimeType: 'application/pdf',
+      currentEntriesCount: 1,
+      currentGlobalBytes: 0,
+    }).ok,
+    true
+  );
+
+  assert.equal(
+    validatePortfolioUpload({
+      fileSizeBytes: 9 * 1024 * 1024,
+      mimeType: 'application/pdf',
       currentEntriesCount: 1,
       currentGlobalBytes: 0,
     }).ok,

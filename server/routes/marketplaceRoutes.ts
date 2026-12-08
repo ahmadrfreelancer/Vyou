@@ -14,6 +14,8 @@ import {
   evaluateAssessmentAttempt,
   validatePortfolioUpload,
 } from '../services/marketplaceRules.js';
+import { deleteUploadedFileRecord } from './uploadRoutes.js';
+import { validateUploadedFileContent } from '../services/uploadValidation.js';
 import { notifyUser, recalculateFreelancerMetrics } from '../services/reputationService.js';
 
 const router = express.Router();
@@ -22,6 +24,30 @@ const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: PORTFOLIO_POLICY.maxFileBytes },
 });
+
+function sanitizeVerificationView(verif: any) {
+  if (!verif) return null;
+  return {
+    _id: verif._id,
+    userId: verif.userId,
+    legalName: verif.legalName,
+    country: verif.country,
+    documentType: verif.documentType,
+    documentReference: verif.documentReference,
+    cnicFrontFileId: verif.cnicFrontFileId || '',
+    cnicBackFileId: verif.cnicBackFileId || '',
+    selfieFileId: verif.selfieFileId || '',
+    cnicFrontUrl: verif.cnicFrontFileId ? `/api/v1/uploads/files/${verif.cnicFrontFileId}` : null,
+    cnicBackUrl: verif.cnicBackFileId ? `/api/v1/uploads/files/${verif.cnicBackFileId}` : null,
+    selfieUrl: verif.selfieFileId ? `/api/v1/uploads/files/${verif.selfieFileId}` : null,
+    additionalInfo: verif.additionalInfo || '',
+    status: verif.status,
+    privateAdminNotes: verif.privateAdminNotes || '',
+    reviewedAt: verif.reviewedAt,
+    createdAt: verif.createdAt,
+    updatedAt: verif.updatedAt,
+  };
+}
 
 const UPLOADS_ROOT = path.resolve(process.cwd(), 'uploads');
 
@@ -87,7 +113,12 @@ router.get('/freelancers', optionalAuthenticate, async (req: AuthenticatedReques
     const savedSet = new Set(saved.map((s) => s.freelancerId));
 
     let items = profiles
-      .filter((p) => userMap.has(p.userId) && p.profileActivated)
+      .filter((p) => {
+        if (!userMap.has(p.userId) || !p.profileActivated) return false;
+        const verif = verifMap.get(p.userId);
+        // Strictly hide freelancers from Explore until an admin approves their identity verification
+        return verif?.status === 'Approved';
+      })
       .map((p) => {
         const u = userMap.get(p.userId)!;
         const av = avatarMap.get(p.userId);
@@ -213,6 +244,14 @@ router.get('/freelancers/:username', optionalAuthenticate, async (req: Authentic
 
   if (!profile) {
     return res.status(404).json({ success: false, message: 'Freelancer profile incomplete' });
+  }
+
+  const isOwnerOrAdmin = req.authUser && (req.authUser._id === user._id || req.authUser.role === 'admin');
+  if (!isOwnerOrAdmin && verif?.status !== 'Approved') {
+    return res.status(403).json({
+      success: false,
+      message: 'This freelancer profile is not publicly listed until identity verification is approved by an administrator.',
+    });
   }
 
   const cat = categories.find((c) => c._id === profile.categoryId);
@@ -348,15 +387,18 @@ router.post('/avatars/submit', authenticate, async (req: AuthenticatedRequest, r
 // ---------- IDENTITY VERIFICATION ----------
 router.get('/verification/me', authenticate, async (req: AuthenticatedRequest, res) => {
   const verif = await db.findOne('identityVerifications', { userId: req.authUser!._id });
-  return res.json({ success: true, message: 'Verification status loaded', data: verif });
+  return res.json({ success: true, message: 'Verification status loaded', data: sanitizeVerificationView(verif) });
 });
 
 router.post('/verification/submit', authenticate, async (req: AuthenticatedRequest, res) => {
   const schema = z.object({
     legalName: z.string().trim().min(2).max(120),
     country: z.string().trim().min(2).max(80),
-    documentType: z.enum(['Passport', 'National ID', 'Driver License']),
+    documentType: z.enum(['CNIC / National ID', 'National ID', 'Passport', 'Driver License']),
     documentReference: z.string().trim().min(4).max(120),
+    cnicFrontFileId: z.string().trim().min(1, 'CNIC front photo is required'),
+    cnicBackFileId: z.string().trim().min(1, 'CNIC back photo is required'),
+    selfieFileId: z.string().trim().min(1, 'Freelancer selfie photo is required'),
     additionalInfo: z.string().trim().max(500).optional(),
   });
   const parsed = schema.safeParse(req.body);
@@ -364,7 +406,55 @@ router.post('/verification/submit', authenticate, async (req: AuthenticatedReque
     return res.status(400).json({ success: false, message: parsed.error.issues[0]?.message || 'Validation failed' });
   }
 
-  const existing = await db.findOne('identityVerifications', { userId: req.authUser!._id });
+  const userId = req.authUser!._id;
+  const [frontFile, backFile, selfieFile] = await Promise.all([
+    db.findById('uploadedFiles', parsed.data.cnicFrontFileId),
+    db.findById('uploadedFiles', parsed.data.cnicBackFileId),
+    db.findById('uploadedFiles', parsed.data.selfieFileId),
+  ]);
+
+  if (
+    !frontFile ||
+    frontFile.deletedAt ||
+    frontFile.ownerId !== userId ||
+    frontFile.category !== 'cnic_front' ||
+    !frontFile.isPrivate
+  ) {
+    return res.status(400).json({ success: false, message: 'Invalid or missing private CNIC front image.' });
+  }
+  if (
+    !backFile ||
+    backFile.deletedAt ||
+    backFile.ownerId !== userId ||
+    backFile.category !== 'cnic_back' ||
+    !backFile.isPrivate
+  ) {
+    return res.status(400).json({ success: false, message: 'Invalid or missing private CNIC back image.' });
+  }
+  if (
+    !selfieFile ||
+    selfieFile.deletedAt ||
+    selfieFile.ownerId !== userId ||
+    selfieFile.category !== 'identity_selfie' ||
+    !selfieFile.isPrivate
+  ) {
+    return res.status(400).json({ success: false, message: 'Invalid or missing private selfie photo.' });
+  }
+
+  const existing = await db.findOne('identityVerifications', { userId });
+  const staleFileIds: string[] = [];
+  if (existing) {
+    if (existing.cnicFrontFileId && existing.cnicFrontFileId !== frontFile._id) {
+      staleFileIds.push(existing.cnicFrontFileId);
+    }
+    if (existing.cnicBackFileId && existing.cnicBackFileId !== backFile._id) {
+      staleFileIds.push(existing.cnicBackFileId);
+    }
+    if (existing.selfieFileId && existing.selfieFileId !== selfieFile._id) {
+      staleFileIds.push(existing.selfieFileId);
+    }
+  }
+
   let record;
   if (existing) {
     record = await db.updateById('identityVerifications', existing._id, {
@@ -375,7 +465,7 @@ router.post('/verification/submit', authenticate, async (req: AuthenticatedReque
     });
   } else {
     record = await db.insert('identityVerifications', {
-      userId: req.authUser!._id,
+      userId,
       ...parsed.data,
       additionalInfo: parsed.data.additionalInfo || '',
       status: 'Pending',
@@ -384,15 +474,23 @@ router.post('/verification/submit', authenticate, async (req: AuthenticatedReque
     });
   }
 
+  for (const staleId of staleFileIds) {
+    await deleteUploadedFileRecord(staleId).catch(() => undefined);
+  }
+
   await notifyUser(
-    req.authUser!._id,
+    userId,
     'identity_submitted',
     'Identity Verification Submitted',
-    'Your identity verification request is pending manual administrator review.',
+    'Your CNIC front/back and selfie documents are queued for administrator review. Selling unlocks upon approval.',
     '/freelancer/onboarding'
   );
 
-  return res.json({ success: true, message: 'Identity verification submitted for review', data: record });
+  return res.json({
+    success: true,
+    message: 'Identity verification submitted for admin review',
+    data: sanitizeVerificationView(record),
+  });
 });
 
 // ---------- FREELANCER DASHBOARD, PROFILE, ONBOARDING & SKILLS ----------
@@ -439,7 +537,7 @@ router.get('/freelancer/dashboard', authenticate, requireRole('freelancer'), asy
       levels: levels.sort((a, b) => Number(a.level) - Number(b.level)),
       levelHistory,
       avatar,
-      verification: verif,
+      verification: sanitizeVerificationView(verif),
       badges,
       portfolioCount: portfolio.length,
       servicesCount: services.length,
@@ -707,6 +805,7 @@ router.get('/portfolio/me', authenticate, requireRole('freelancer'), async (req:
         globalBytes,
         globalMaxBytes: PORTFOLIO_POLICY.globalMaxBytes,
         maxFileBytes: PORTFOLIO_POLICY.maxFileBytes,
+        maxImageBytes: PORTFOLIO_POLICY.maxImageBytes,
       },
     },
   });
@@ -741,23 +840,47 @@ router.post(
         return res.status(400).json({ success: false, message: check.reason });
       }
 
+      const uploadCategory =
+        req.body?.assetKind === 'certificate'
+          ? 'certificate'
+          : file.mimetype === 'application/pdf'
+          ? 'portfolio_pdf'
+          : 'portfolio_image';
+
+      const sigCheck = validateUploadedFileContent({
+        category: uploadCategory,
+        headerBytes: file.buffer.subarray(0, 32),
+        sizeBytes: file.size,
+        declaredMimeType: file.mimetype,
+      });
+      if (!sigCheck.ok) {
+        return res.status(400).json({ success: false, message: sigCheck.reason });
+      }
+
       const extMap: Record<string, string> = {
         'image/jpeg': '.jpg',
         'image/png': '.png',
         'image/webp': '.webp',
         'application/pdf': '.pdf',
       };
-      const ext = extMap[file.mimetype] || '.bin';
+      const ext = extMap[sigCheck.verifiedMime] || '.bin';
       const safeFilename = `${crypto.randomUUID()}${ext}`;
 
       let fileUrl = '';
+      let storageProvider: 'vercel_blob' | 'local' = 'local';
+      let blobPathname = '';
+      let localPath = '';
+
       const blobToken = process.env.BLOB_READ_WRITE_TOKEN?.trim();
       if (blobToken) {
-        const blob = await put(`portfolio/${req.authUser!._id}/${safeFilename}`, file.buffer, {
+        const folder = uploadCategory === 'certificate' ? 'certificates' : 'portfolio';
+        const blob = await put(`${folder}/${req.authUser!._id}/${safeFilename}`, file.buffer, {
           access: 'public',
-          contentType: file.mimetype,
+          contentType: sigCheck.verifiedMime,
         });
         fileUrl = blob.url;
+        blobPathname = blob.pathname;
+        storageProvider = 'vercel_blob';
       } else if (process.env.NODE_ENV === 'production' || process.env.VERCEL) {
         return res.status(500).json({
           success: false,
@@ -774,19 +897,35 @@ router.post(
           return res.status(400).json({ success: false, message: 'Invalid filename' });
         }
         fs.writeFileSync(targetPath, file.buffer);
-        fileUrl = `/uploads/${req.authUser!._id}/${safeFilename}`;
+        localPath = `${req.authUser!._id}/${safeFilename}`;
+        fileUrl = `/uploads/${localPath}`;
       }
+
+      const fileRecord = await db.insert('uploadedFiles', {
+        ownerId: req.authUser!._id,
+        category: uploadCategory,
+        isPrivate: false,
+        storageProvider,
+        blobUrl: storageProvider === 'vercel_blob' ? fileUrl : '',
+        blobPathname,
+        localPath,
+        mimeType: sigCheck.verifiedMime,
+        sizeBytes: file.size,
+        verifiedSignature: true,
+        deletedAt: null,
+      });
 
       return res.json({
         success: true,
         message: 'File uploaded',
         data: {
+          fileId: fileRecord._id,
           fileUrl,
-          fileMimeType: file.mimetype,
+          fileMimeType: sigCheck.verifiedMime,
           fileSizeBytes: file.size,
         },
       });
-    } catch (err) {
+    } catch {
       return res.status(500).json({ success: false, message: 'Upload failed' });
     }
   }
@@ -798,6 +937,8 @@ router.post('/portfolio', authenticate, requireRole('freelancer'), async (req: A
     description: z.string().trim().min(10).max(2000),
     category: z.string().trim().min(2).max(80),
     skills: z.array(z.string().trim().max(40)).max(10).default([]),
+    assetKind: z.enum(['portfolio', 'certificate']).default('portfolio'),
+    fileId: z.string().max(120).optional(),
     thumbnailUrl: z.string().max(500).optional(),
     fileUrl: z.string().max(500).optional(),
     fileMimeType: z.string().max(80).optional(),
@@ -817,13 +958,36 @@ router.post('/portfolio', authenticate, requireRole('freelancer'), async (req: A
     return res.status(400).json({ success: false, message: 'Maximum 20 portfolio entries reached.' });
   }
 
+  let resolvedFileId = parsed.data.fileId || '';
+  let resolvedFileUrl = parsed.data.fileUrl || '';
+  let resolvedMime = parsed.data.fileMimeType || '';
+  let resolvedSize = parsed.data.fileSizeBytes || 0;
+
+  if (resolvedFileId) {
+    const fileDoc = await db.findById('uploadedFiles', resolvedFileId);
+    if (
+      !fileDoc ||
+      fileDoc.deletedAt ||
+      fileDoc.ownerId !== req.authUser!._id ||
+      fileDoc.isPrivate ||
+      !['portfolio_image', 'portfolio_pdf', 'certificate'].includes(fileDoc.category)
+    ) {
+      return res.status(400).json({ success: false, message: 'Invalid or unauthorized uploaded asset reference.' });
+    }
+    resolvedFileUrl =
+      fileDoc.storageProvider === 'vercel_blob' ? fileDoc.blobUrl : `/uploads/${fileDoc.localPath}`;
+    resolvedMime = fileDoc.mimeType;
+    resolvedSize = fileDoc.sizeBytes;
+  }
+
   const item = await db.insert('portfolioProjects', {
     userId: req.authUser!._id,
     ...parsed.data,
-    thumbnailUrl: parsed.data.thumbnailUrl || (parsed.data.fileMimeType?.startsWith('image/') ? parsed.data.fileUrl || '' : ''),
-    fileUrl: parsed.data.fileUrl || '',
-    fileMimeType: parsed.data.fileMimeType || '',
-    fileSizeBytes: parsed.data.fileSizeBytes || 0,
+    fileId: resolvedFileId,
+    thumbnailUrl: parsed.data.thumbnailUrl || (resolvedMime.startsWith('image/') ? resolvedFileUrl : ''),
+    fileUrl: resolvedFileUrl,
+    fileMimeType: resolvedMime,
+    fileSizeBytes: resolvedSize,
     externalUrl: parsed.data.externalUrl || '',
     videoUrl: parsed.data.videoUrl || '',
     projectDate: parsed.data.projectDate || new Date().toISOString().slice(0, 7),
@@ -841,7 +1005,9 @@ router.delete('/portfolio/:id', authenticate, requireRole('freelancer'), async (
     return res.status(403).json({ success: false, message: 'You can only delete your own portfolio items' });
   }
 
-  if (item.fileUrl) {
+  if (item.fileId) {
+    await deleteUploadedFileRecord(item.fileId).catch(() => undefined);
+  } else if (item.fileUrl) {
     if (item.fileUrl.startsWith('https://') && process.env.BLOB_READ_WRITE_TOKEN?.trim()) {
       try {
         await del(item.fileUrl);
@@ -868,6 +1034,14 @@ router.get('/services/me', authenticate, requireRole('freelancer'), async (req: 
 });
 
 router.post('/services', authenticate, requireRole('freelancer'), async (req: AuthenticatedRequest, res) => {
+  const verif = await db.findOne('identityVerifications', { userId: req.authUser!._id });
+  if (verif?.status !== 'Approved') {
+    return res.status(403).json({
+      success: false,
+      message: 'Identity verification (CNIC front/back & selfie) must be approved by an admin before creating or selling services.',
+    });
+  }
+
   const pkgSchema = z.object({
     price: z.number().min(5).max(50000),
     deliveryDays: z.number().int().min(1).max(180),
@@ -909,6 +1083,13 @@ router.put('/services/:id', authenticate, requireRole('freelancer'), async (req:
   const existing = await db.findById('services', String(req.params.id));
   if (!existing || existing.userId !== req.authUser!._id) {
     return res.status(404).json({ success: false, message: 'Service not found or unauthorized' });
+  }
+  const verif = await db.findOne('identityVerifications', { userId: req.authUser!._id });
+  if (verif?.status !== 'Approved' && (req.body.published === true || existing.published)) {
+    return res.status(403).json({
+      success: false,
+      message: 'Identity verification must be approved by an admin before publishing or selling services.',
+    });
   }
   const updated = await db.updateById('services', existing._id, {
     ...req.body,
