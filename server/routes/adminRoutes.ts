@@ -79,7 +79,13 @@ router.get('/verifications', async (_req, res) => {
   const [verifs, users] = await Promise.all([db.find('identityVerifications', {}), db.find('users', {})]);
   const userMap = new Map(users.map((u) => [u._id, u]));
   const data = verifs
-    .sort((a, b) => (a.status === 'Pending' ? -1 : 1) - (b.status === 'Pending' ? -1 : 1))
+    .sort((a, b) => {
+      const pDiff = (a.status === 'Pending' ? 0 : 1) - (b.status === 'Pending' ? 0 : 1);
+      if (pDiff !== 0) return pDiff;
+      const tA = new Date(a.submittedAt || a.createdAt || 0).getTime();
+      const tB = new Date(b.submittedAt || b.createdAt || 0).getTime();
+      return tB - tA;
+    })
     .map((v) => {
       const u = userMap.get(v.userId);
       return {

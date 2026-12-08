@@ -933,9 +933,9 @@ router.post(
 
 router.post('/portfolio', authenticate, requireRole('freelancer'), async (req: AuthenticatedRequest, res) => {
   const schema = z.object({
-    title: z.string().trim().min(2).max(120),
-    description: z.string().trim().min(10).max(2000),
-    category: z.string().trim().min(2).max(80),
+    title: z.string().trim().min(2, 'Project title must be at least 2 characters').max(120),
+    description: z.string().trim().min(10, 'Description must be at least 10 characters').max(2000),
+    category: z.string().trim().min(2, 'Please select or enter a category').max(80),
     skills: z.array(z.string().trim().max(40)).max(10).default([]),
     assetKind: z.enum(['portfolio', 'certificate']).default('portfolio'),
     fileId: z.string().max(120).optional(),
@@ -1010,7 +1010,7 @@ router.delete('/portfolio/:id', authenticate, requireRole('freelancer'), async (
   } else if (item.fileUrl) {
     if (item.fileUrl.startsWith('https://') && process.env.BLOB_READ_WRITE_TOKEN?.trim()) {
       try {
-        await del(item.fileUrl);
+        await del(item.fileUrl, { token: process.env.BLOB_READ_WRITE_TOKEN.trim() });
       } catch {
         // Non-fatal if already removed
       }
@@ -1043,17 +1043,19 @@ router.post('/services', authenticate, requireRole('freelancer'), async (req: Au
   }
 
   const pkgSchema = z.object({
-    price: z.number().min(5).max(50000),
-    deliveryDays: z.number().int().min(1).max(180),
-    revisions: z.number().int().min(0).max(50),
+    price: z.coerce.number().min(5, 'Package price must be at least $5').max(50000),
+    deliveryDays: z.coerce.number().int().min(1).max(180),
+    revisions: z.coerce.number().int().min(0).max(50),
     description: z.string().trim().min(3).max(300),
   });
 
   const schema = z.object({
-    title: z.string().trim().min(5).max(120),
-    category: z.string().trim().min(2).max(80),
-    description: z.string().trim().min(15).max(2000),
+    title: z.string().trim().min(5, 'Service title must be at least 5 characters').max(120),
+    category: z.string().trim().min(2, 'Please select or enter a service category').max(80),
+    description: z.string().trim().min(15, 'Service description must be at least 15 characters').max(2000),
     skills: z.array(z.string().trim().max(40)).max(10).default([]),
+    thumbnailFileId: z.string().max(120).optional(),
+    thumbnailUrl: z.string().max(500).optional(),
     packages: z.object({
       basic: pkgSchema,
       standard: pkgSchema,
@@ -1069,10 +1071,21 @@ router.post('/services', authenticate, requireRole('freelancer'), async (req: Au
     return res.status(400).json({ success: false, message: parsed.error.issues[0]?.message || 'Validation failed' });
   }
 
+  let resolvedThumbUrl = parsed.data.thumbnailUrl || '';
+  if (parsed.data.thumbnailFileId) {
+    const fileDoc = await db.findById('uploadedFiles', parsed.data.thumbnailFileId);
+    if (!fileDoc || fileDoc.deletedAt || fileDoc.ownerId !== req.authUser!._id || fileDoc.isPrivate) {
+      return res.status(400).json({ success: false, message: 'Invalid or unauthorized service cover image.' });
+    }
+    resolvedThumbUrl =
+      fileDoc.storageProvider === 'vercel_blob' ? fileDoc.blobUrl : `/uploads/${fileDoc.localPath}`;
+  }
+
+  const { thumbnailFileId: _tfid, ...servicePayload } = parsed.data;
   const created = await db.insert('services', {
     userId: req.authUser!._id,
-    ...parsed.data,
-    thumbnailUrl: '',
+    ...servicePayload,
+    thumbnailUrl: resolvedThumbUrl,
     faqs: [],
   });
 

@@ -44,12 +44,12 @@ export const FreelancerCard: React.FC<{
             />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <h3 className="font-display text-base font-bold text-[#13112B] truncate">{freelancer.fullName}</h3>
+                <h3 className="font-display text-base font-bold text-[#07153B] truncate">{freelancer.fullName}</h3>
                 {freelancer.identityVerified && (
                   <ShieldCheck className="w-4 h-4 text-[#159B72] shrink-0" aria-label="Identity Verified" />
                 )}
               </div>
-              <p className="text-xs font-medium text-[#676B84] truncate mt-0.5">
+              <p className="text-xs font-medium text-[#5A647D] truncate mt-0.5">
                 {freelancer.title || freelancer.categoryName}
               </p>
               <div className="mt-1.5 flex items-center gap-2 flex-wrap">
@@ -63,10 +63,10 @@ export const FreelancerCard: React.FC<{
               type="button"
               onClick={() => onToggleSave(freelancer.userId)}
               aria-label={freelancer.saved ? `Remove ${freelancer.fullName} from saved` : `Save ${freelancer.fullName}`}
-              className={`p-2 rounded-xl border transition-colors cursor-pointer ${
+              className={`vyou-btn-motion p-2 rounded-xl border cursor-pointer ${
                 freelancer.saved
-                  ? 'border-[#5B4DF0] bg-[#EEEDFF] text-[#5B4DF0]'
-                  : 'border-[#E6E8F4] text-[#676B84] hover:text-[#13112B]'
+                  ? 'border-[#5E43F3] bg-[#EEF0FF] text-[#5E43F3]'
+                  : 'border-[#E3EAF4] text-[#5A647D] hover:text-[#07153B]'
               }`}
             >
               <Bookmark className={`w-4 h-4 ${freelancer.saved ? 'fill-current' : ''}`} />
@@ -75,7 +75,7 @@ export const FreelancerCard: React.FC<{
         </div>
 
         {/* Clean metadata row */}
-        <div className="mt-4 flex items-center flex-wrap gap-2 text-xs text-[#676B84] tabular-nums">
+        <div className="mt-4 flex items-center flex-wrap gap-2 text-xs text-[#5A647D] tabular-nums">
           <RatingSummary rating={freelancer.rating} count={freelancer.reviewCount} />
           <span aria-hidden="true">·</span>
           <span>{freelancer.completedProjects} completed</span>
@@ -101,20 +101,20 @@ export const FreelancerCard: React.FC<{
 
         {/* Skills line */}
         {freelancer.skills && freelancer.skills.length > 0 && (
-          <p className="mt-3 text-xs text-[#676B84] truncate">
+          <p className="mt-3 text-xs text-[#5A647D] truncate">
             {freelancer.skills.slice(0, 4).join(' · ')}
           </p>
         )}
       </div>
 
-      <div className="mt-5 pt-4 border-t border-[#E6E8F4] flex items-center justify-between gap-3">
+      <div className="mt-5 pt-4 border-t border-[#E3EAF4] flex items-center justify-between gap-3">
         <div>
-          <div className="text-[11px] text-[#676B84]">Starting at</div>
-          <div className="text-base font-bold text-[#13112B] font-mono-tabular">${freelancer.startingPrice}</div>
+          <div className="text-[11px] text-[#5A647D]">Starting at</div>
+          <div className="text-base font-bold text-[#07153B] font-mono-tabular">${freelancer.startingPrice}</div>
         </div>
         <Link
           to={`/freelancer/${freelancer.username}`}
-          className="px-4 py-2 rounded-xl bg-[#EEEDFF] hover:bg-[#5B4DF0] text-[#5B4DF0] hover:text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+          className="vyou-btn-motion px-4 py-2 rounded-xl bg-[#EEF0FF] hover:bg-[#5E43F3] text-[#5E43F3] hover:text-white text-xs font-semibold whitespace-nowrap shrink-0"
         >
           View Profile
         </Link>

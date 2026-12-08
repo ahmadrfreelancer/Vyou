@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -40,6 +40,7 @@ export const FreelancerOnboardingPage: React.FC = () => {
     queryFn: async () => (await apiRequest<any[]>('/categories')).data,
   });
 
+  const hydratedProfileRef = useRef(false);
   const [step, setStep] = useState(1);
   const [fullName, setFullName] = useState('');
   const [country, setCountry] = useState('');
@@ -54,7 +55,8 @@ export const FreelancerOnboardingPage: React.FC = () => {
   const [avatarConfig, setAvatarConfig] = useState<AvatarConfig>({ ...DEFAULT_AVATAR_CONFIG });
 
   useEffect(() => {
-    if (dash?.profile) {
+    if (dash?.profile && !hydratedProfileRef.current) {
+      hydratedProfileRef.current = true;
       setStep(Number(dash.profile.onboardingStep || 1));
       setCountry(dash.profile.country || '');
       setCity(dash.profile.city || '');
@@ -67,7 +69,7 @@ export const FreelancerOnboardingPage: React.FC = () => {
       setSkillsText((dash.profile.skills || []).join(', '));
     }
     if (user) {
-      setFullName(user.fullName || '');
+      setFullName((prev) => prev || user.fullName || '');
     }
     if (dash?.avatar?.avatarConfig) {
       setAvatarConfig(dash.avatar.avatarConfig);

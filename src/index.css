@@ -2,19 +2,22 @@
 
 @layer base {
   :root {
-    --vyou-indigo: #5B4DF0;
-    --vyou-indigo-hover: #483AD9;
-    --vyou-lavender: #EEEDFF;
-    --vyou-mist: #F7F8FD;
-    --vyou-ink: #13112B;
-    --vyou-muted: #676B84;
+    --vyou-navy: #07153B;
+    --vyou-navy-hover: #0E235C;
+    --vyou-indigo: #5E43F3;
+    --vyou-indigo-hover: #4C32DB;
+    --vyou-cyan: #0BC5EA;
+    --vyou-lavender: #EEF0FF;
+    --vyou-mist: #F6F9FC;
+    --vyou-ink: #07153B;
+    --vyou-muted: #5A647D;
     --vyou-bg: #FFFFFF;
-    --vyou-surface: #F7F8FD;
-    --vyou-border: #E6E8F4;
+    --vyou-surface: #F6F9FC;
+    --vyou-border: #E3EAF4;
     --vyou-success: #159B72;
     --vyou-warning: #E9A23B;
     --vyou-error: #DC5353;
-    --vyou-info: #3478D4;
+    --vyou-info: #089EC0;
   }
 
   html {
@@ -26,7 +29,7 @@
 
   h1, h2, h3, h4, .font-display {
     font-family: 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.022em;
   }
 
   .font-mono-tabular {
@@ -41,31 +44,77 @@
 
 .vyou-aura-hero {
   background:
-    radial-gradient(60% 55% at 50% 18%, rgba(124, 111, 249, 0.20) 0%, rgba(124, 111, 249, 0.06) 52%, transparent 80%),
-    radial-gradient(35% 40% at 88% 12%, rgba(186, 179, 255, 0.25) 0%, transparent 72%),
-    radial-gradient(35% 40% at 12% 24%, rgba(167, 160, 255, 0.20) 0%, transparent 72%),
-    linear-gradient(180deg, #F8F8FE 0%, #FFFFFF 100%);
+    radial-gradient(55% 52% at 50% 12%, rgba(94, 67, 243, 0.14) 0%, rgba(11, 197, 234, 0.08) 46%, transparent 78%),
+    radial-gradient(38% 42% at 88% 14%, rgba(11, 197, 234, 0.16) 0%, transparent 72%),
+    radial-gradient(34% 40% at 10% 24%, rgba(94, 67, 243, 0.14) 0%, transparent 72%),
+    linear-gradient(180deg, #F4F8FD 0%, #FFFFFF 100%);
+}
+
+.vyou-gradient-text {
+  background: linear-gradient(110deg, #5E43F3 0%, #3C6FF4 52%, #0BC5EA 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .vyou-card-saas {
   background-color: #FFFFFF;
-  border: 1px solid #E6E8F4;
-  box-shadow: 0 10px 30px -14px rgba(23, 21, 47, 0.07), 0 2px 8px -4px rgba(91, 77, 240, 0.06);
+  border: 1px solid #E3EAF4;
+  box-shadow: 0 10px 30px -14px rgba(7, 21, 59, 0.08), 0 2px 8px -4px rgba(94, 67, 243, 0.06);
 }
 
 .vyou-card-saas-hover {
-  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 200ms ease;
 }
 
 .vyou-card-saas-hover:hover {
   transform: translateY(-2px);
-  border-color: rgba(91, 77, 240, 0.34);
-  box-shadow: 0 18px 40px -16px rgba(91, 77, 240, 0.16), 0 4px 12px -4px rgba(23, 21, 47, 0.06);
+  border-color: rgba(94, 67, 243, 0.36);
+  box-shadow: 0 18px 40px -16px rgba(94, 67, 243, 0.18), 0 6px 14px -6px rgba(11, 197, 234, 0.14);
 }
 
 .vyou-indigo-banner {
-  background: linear-gradient(125deg, #5B4DF0 0%, #7568FA 52%, #5042DE 100%);
-  box-shadow: 0 24px 48px -20px rgba(91, 77, 240, 0.45);
+  background: linear-gradient(122deg, #07153B 0%, #2B247F 48%, #5E43F3 82%, #0BC5EA 135%);
+  box-shadow: 0 24px 54px -20px rgba(7, 21, 59, 0.45);
+}
+
+/* Tactile Startup Button Animations (compositor-only, fast 180ms response) */
+.vyou-btn-motion {
+  position: relative;
+  overflow: hidden;
+  transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 170ms ease, background-color 170ms ease, border-color 170ms ease, color 170ms ease;
+  will-change: transform;
+}
+
+.vyou-btn-motion:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+
+.vyou-btn-motion:not(:disabled):active {
+  transform: translateY(0px) scale(0.98);
+}
+
+.vyou-btn-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.24) 50%, transparent 100%);
+  transform: translateX(-160%) skewX(-18deg);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.vyou-btn-sheen:not(:disabled):hover::after {
+  transform: translateX(290%) skewX(-18deg);
+}
+
+.vyou-arrow-nudge {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .vyou-arrow-nudge {
+  transform: translateX(3px);
 }
 
 @keyframes vyou-float {
@@ -142,6 +191,9 @@
   .vyou-avatar-shy,
   .vyou-avatar-sparkle {
     animation: none !important;
+  }
+  .vyou-btn-sheen::after {
+    display: none;
   }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;

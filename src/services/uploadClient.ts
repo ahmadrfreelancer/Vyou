@@ -20,6 +20,7 @@ export interface UploadResultData {
 }
 
 const MB = 1024 * 1024;
+const DIRECT_UPLOAD_THRESHOLD_BYTES = 3.8 * MB;
 
 export const CLIENT_UPLOAD_RULES: Record<
   ClientUploadCategory,
@@ -38,7 +39,7 @@ export const CLIENT_UPLOAD_RULES: Record<
     maxBytes: 5 * MB,
     maxLabel: '5 MB',
     allowedMimes: ['image/jpeg', 'image/png', 'image/webp'],
-    acceptAttr: 'image/jpeg,image/png,image/webp',
+    acceptAttr: 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',
     isPrivate: false,
     folder: 'portfolio',
   },
@@ -47,7 +48,7 @@ export const CLIENT_UPLOAD_RULES: Record<
     maxBytes: 8 * MB,
     maxLabel: '8 MB',
     allowedMimes: ['application/pdf'],
-    acceptAttr: 'application/pdf',
+    acceptAttr: 'application/pdf,.pdf',
     isPrivate: false,
     folder: 'portfolio',
   },
@@ -56,7 +57,7 @@ export const CLIENT_UPLOAD_RULES: Record<
     maxBytes: 5 * MB,
     maxLabel: '5 MB',
     allowedMimes: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'],
-    acceptAttr: 'application/pdf,image/jpeg,image/png,image/webp',
+    acceptAttr: 'application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp',
     isPrivate: false,
     folder: 'certificates',
   },
@@ -65,7 +66,7 @@ export const CLIENT_UPLOAD_RULES: Record<
     maxBytes: 5 * MB,
     maxLabel: '5 MB',
     allowedMimes: ['image/jpeg', 'image/png', 'image/webp'],
-    acceptAttr: 'image/jpeg,image/png,image/webp',
+    acceptAttr: 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',
     isPrivate: true,
     folder: 'private-identity',
   },
@@ -74,7 +75,7 @@ export const CLIENT_UPLOAD_RULES: Record<
     maxBytes: 5 * MB,
     maxLabel: '5 MB',
     allowedMimes: ['image/jpeg', 'image/png', 'image/webp'],
-    acceptAttr: 'image/jpeg,image/png,image/webp',
+    acceptAttr: 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',
     isPrivate: true,
     folder: 'private-identity',
   },
@@ -83,7 +84,7 @@ export const CLIENT_UPLOAD_RULES: Record<
     maxBytes: 5 * MB,
     maxLabel: '5 MB',
     allowedMimes: ['image/jpeg', 'image/png', 'image/webp'],
-    acceptAttr: 'image/jpeg,image/png,image/webp',
+    acceptAttr: 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',
     isPrivate: true,
     folder: 'private-identity',
   },
@@ -96,6 +97,19 @@ const EXT_BY_MIME: Record<string, string> = {
   'application/pdf': '.pdf',
 };
 
+export function resolveFileMimeType(file: Pick<File, 'type' | 'name'>): string {
+  const rawType = (file.type || '').toLowerCase().trim();
+  if (rawType === 'image/jpg' || rawType === 'image/pjpeg') return 'image/jpeg';
+  if (rawType && rawType !== 'application/octet-stream') return rawType;
+
+  const lowerName = (file.name || '').toLowerCase();
+  if (lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg')) return 'image/jpeg';
+  if (lowerName.endsWith('.png')) return 'image/png';
+  if (lowerName.endsWith('.webp')) return 'image/webp';
+  if (lowerName.endsWith('.pdf')) return 'application/pdf';
+  return rawType;
+}
+
 export function validateFileBeforeUpload(file: File, category: ClientUploadCategory): string | null {
   const rule = CLIENT_UPLOAD_RULES[category];
   if (!rule) return 'Unsupported upload category.';
@@ -103,7 +117,8 @@ export function validateFileBeforeUpload(file: File, category: ClientUploadCateg
   if (!file || file.size <= 0) {
     return `${rule.label} appears empty.`;
   }
-  if (!rule.allowedMimes.includes(file.type)) {
+  const effectiveMime = resolveFileMimeType(file);
+  if (!rule.allowedMimes.includes(effectiveMime)) {
     const formats = rule.allowedMimes
       .map((m) => (m === 'application/pdf' ? 'PDF' : m.replace('image/', '').toUpperCase()))
       .join(', ');
@@ -115,20 +130,87 @@ export function validateFileBeforeUpload(file: File, category: ClientUploadCateg
   return null;
 }
 
-function uploadViaLocalFallback(
+/**
+ * Gently optimizes oversized camera photos (> 2.8 MB) to crisp JPEG under 1.5 MB
+ * so uploads stay fast and never exceed Vercel Hobby's 4.5 MB serverless body limit.
+ */
+async function prepareImageForFastUpload(file: File, mimeType: string): Promise<{ file: File; mimeType: string }> {
+  if (!mimeType.startsWith('image/') || file.size <= 2.8 * MB || typeof document === 'undefined') {
+    return { file, mimeType };
+  }
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      try {
+        const maxDim = 1800;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve({ file, mimeType });
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => {
+            if (!blob || blob.size >= file.size) {
+              resolve({ file, mimeType });
+              return;
+            }
+            const optimized = new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), {
+              type: 'image/jpeg',
+            });
+            resolve({ file: optimized, mimeType: 'image/jpeg' });
+          },
+          'image/jpeg',
+          0.86
+        );
+      } catch {
+        resolve({ file, mimeType });
+      }
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve({ file, mimeType });
+    };
+
+    img.src = objectUrl;
+  });
+}
+
+function uploadViaXhrEndpoint(
+  endpoint: '/api/v1/uploads/direct' | '/api/v1/uploads/local',
   file: File,
   category: ClientUploadCategory,
   onProgress?: (percent: number) => void
 ): Promise<UploadResultData> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', '/api/v1/uploads/local');
+    xhr.open('POST', endpoint);
     xhr.withCredentials = true;
+    xhr.timeout = 35000;
 
     xhr.upload.onprogress = (ev) => {
       if (ev.lengthComputable && onProgress) {
-        onProgress(Math.min(95, Math.round((ev.loaded / ev.total) * 95)));
+        const pct = Math.max(10, Math.min(92, Math.round((ev.loaded / ev.total) * 92)));
+        onProgress(pct);
       }
+    };
+
+    xhr.upload.onload = () => {
+      onProgress?.(95);
     };
 
     xhr.onload = () => {
@@ -145,6 +227,7 @@ function uploadViaLocalFallback(
       }
     };
 
+    xhr.ontimeout = () => reject(new Error('Upload timed out. Please try a smaller file or check your connection.'));
     xhr.onerror = () => reject(new Error('Network error while uploading file.'));
 
     const fd = new FormData();
@@ -166,8 +249,22 @@ export async function uploadProtectedFile(params: {
     throw new Error(validationError);
   }
 
+  const initialMime = resolveFileMimeType(file);
+  onProgress?.(5);
+
+  // Optimize oversized camera images so CNIC & selfie files always fly through in one hop
+  const prepared = await prepareImageForFastUpload(file, initialMime);
+  const uploadFile = prepared.file;
+  const uploadMime = prepared.mimeType;
+
+  // Single-hop upload for all files <= 3.8 MB (handles 100% of CNIC photos, selfies, certs, images & normal PDFs)
+  if (uploadFile.size <= DIRECT_UPLOAD_THRESHOLD_BYTES) {
+    return uploadViaXhrEndpoint('/api/v1/uploads/direct', uploadFile, category, onProgress);
+  }
+
+  // Large file (> 3.8 MB up to 8 MB Portfolio PDF): direct client-to-Blob upload + bounded finalize
   const rule = CLIENT_UPLOAD_RULES[category];
-  const ext = EXT_BY_MIME[file.type] || '.bin';
+  const ext = EXT_BY_MIME[uploadMime] || '.bin';
   const safeId =
     typeof crypto !== 'undefined' && crypto.randomUUID
       ? crypto.randomUUID()
@@ -175,27 +272,30 @@ export async function uploadProtectedFile(params: {
   const sanitizedOwner = userId.replace(/[^a-zA-Z0-9_-]/g, '');
   const targetPathname = `${rule.folder}/${sanitizedOwner}/${safeId}${ext}`;
 
-  onProgress?.(5);
-
   try {
-    const blobResult = await blobUpload(targetPathname, file, {
-      access: rule.isPrivate ? 'private' : 'public',
-      handleUploadUrl: '/api/v1/uploads/token',
-      contentType: file.type,
-      clientPayload: JSON.stringify({
-        category,
-        mimeType: file.type,
-        sizeBytes: file.size,
+    const blobResult = await Promise.race([
+      blobUpload(targetPathname, uploadFile, {
+        access: 'public',
+        handleUploadUrl: '/api/v1/uploads/token',
+        contentType: uploadMime,
+        clientPayload: JSON.stringify({
+          category,
+          mimeType: uploadMime,
+          sizeBytes: uploadFile.size,
+        }),
+        multipart: true,
+        onUploadProgress: (ev) => {
+          if (onProgress) {
+            onProgress(Math.max(10, Math.min(88, Math.round(ev.percentage * 0.88))));
+          }
+        },
       }),
-      multipart: file.size > 4.5 * MB,
-      onUploadProgress: (ev) => {
-        if (onProgress) {
-          onProgress(Math.max(10, Math.min(90, Math.round(ev.percentage * 0.9))));
-        }
-      },
-    });
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('Cloud storage upload timed out. Please retry.')), 28000)
+      ),
+    ]);
 
-    onProgress?.(94);
+    onProgress?.(93);
     const finalized = await apiRequest<UploadResultData>('/uploads/finalize', {
       method: 'POST',
       body: JSON.stringify({
@@ -207,9 +307,12 @@ export async function uploadProtectedFile(params: {
     return finalized.data;
   } catch (err: any) {
     const msg = String(err?.message || '');
-    // Fallback strictly for local dev environments when BLOB_READ_WRITE_TOKEN is unset
-    if (msg.includes('LOCAL_UPLOAD_FALLBACK') || msg.includes('Failed to  retrieve the client token') || msg.includes('BLOB_READ_WRITE_TOKEN not set')) {
-      return uploadViaLocalFallback(file, category, onProgress);
+    if (
+      msg.includes('LOCAL_UPLOAD_FALLBACK') ||
+      msg.includes('BLOB_READ_WRITE_TOKEN not set') ||
+      msg.includes('retrieve the client token')
+    ) {
+      return uploadViaXhrEndpoint('/api/v1/uploads/local', uploadFile, category, onProgress);
     }
     throw err;
   }

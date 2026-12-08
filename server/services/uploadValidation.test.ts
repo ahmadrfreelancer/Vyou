@@ -113,6 +113,24 @@ test('validateUploadedFileContent blocks spoofed extensions and mismatched MIME 
     declaredMimeType: 'image/jpeg',
   });
   assert.equal(validSelfie.ok, true);
+
+  const jpegAlias = validateUploadedFileContent({
+    category: 'cnic_front',
+    headerBytes: JPEG_HEADER,
+    sizeBytes: 800_000,
+    declaredMimeType: 'image/jpg',
+  });
+  assert.equal(jpegAlias.ok, true);
+  if (jpegAlias.ok) assert.equal(jpegAlias.verifiedMime, 'image/jpeg');
+
+  const octetStreamValid = validateUploadedFileContent({
+    category: 'cnic_back',
+    headerBytes: PNG_HEADER,
+    sizeBytes: 900_000,
+    declaredMimeType: 'application/octet-stream',
+  });
+  assert.equal(octetStreamValid.ok, true);
+  if (octetStreamValid.ok) assert.equal(octetStreamValid.verifiedMime, 'image/png');
 });
 
 test('buildServerStoragePathname isolates private CNIC files from public portfolio folders', () => {

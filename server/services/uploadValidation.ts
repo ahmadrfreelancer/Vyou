@@ -212,7 +212,14 @@ export function validateUploadedFileContent(params: {
     };
   }
 
-  if (params.declaredMimeType && params.declaredMimeType !== detectedMime) {
+  const normalizedDeclared =
+    params.declaredMimeType === 'image/jpg' || params.declaredMimeType === 'image/pjpeg'
+      ? 'image/jpeg'
+      : params.declaredMimeType === 'application/octet-stream'
+      ? ''
+      : params.declaredMimeType;
+
+  if (normalizedDeclared && normalizedDeclared !== detectedMime) {
     return {
       ok: false,
       reason: `File content signature (${detectedMime}) does not match declared file type (${params.declaredMimeType}).`,

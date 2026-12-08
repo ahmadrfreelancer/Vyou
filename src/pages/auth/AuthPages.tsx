@@ -56,7 +56,7 @@ export const LoginPage: React.FC = () => {
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-4xl vyou-card-saas rounded-3xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
           {/* Interactive Bit-Emoji Companion Panel */}
-          <div className="md:col-span-5 bg-gradient-to-br from-[#F7F8FD] via-[#EEEDFF]/60 to-white p-7 flex flex-col items-center justify-center text-center border-b md:border-b-0 md:border-r border-[#E6E8F4] space-y-4">
+          <div className="md:col-span-5 bg-gradient-to-br from-[#F6F9FC] via-[#EEF0FF]/70 to-white p-7 flex flex-col items-center justify-center text-center border-b md:border-b-0 md:border-r border-[#E3EAF4] space-y-4">
             <AvatarRenderer
               config={AVATAR_PRESETS[0].config}
               size={180}
@@ -66,11 +66,11 @@ export const LoginPage: React.FC = () => {
               alt="vYou Bit-Emoji Welcome Guide"
             />
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5B4DF0]">
-                <Sparkles className="w-3.5 h-3.5" />
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5E43F3]">
+                <Sparkles className="w-3.5 h-3.5 text-[#0BC5EA]" />
                 <span>{isPasswordFocused ? 'Eyes Covered For Privacy' : 'Hey There! Ready to Continue?'}</span>
               </div>
-              <p className="text-xs text-[#676B84] leading-relaxed max-w-xs">
+              <p className="text-xs text-[#5A647D] leading-relaxed max-w-xs">
                 {isPasswordFocused
                   ? 'Your password stays strictly private while you type.'
                   : 'Move your cursor around or sign in to access your avatar studio and verified workspace.'}
@@ -80,8 +80,8 @@ export const LoginPage: React.FC = () => {
 
           <div className="md:col-span-7 p-7 sm:p-9 space-y-6 bg-white">
             <div>
-              <h1 className="font-display text-2xl font-bold text-[#13112B]">Sign In to vYou</h1>
-              <p className="text-sm text-[#676B84] mt-1">Access your avatar studio, projects, and marketplace workspace.</p>
+              <h1 className="font-display text-2xl font-bold text-[#07153B]">Sign In to vYou</h1>
+              <p className="text-sm text-[#5A647D] mt-1">Access your avatar studio, projects, and marketplace workspace.</p>
             </div>
 
             {serverError && (

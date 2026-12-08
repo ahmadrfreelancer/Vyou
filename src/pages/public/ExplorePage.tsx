@@ -335,14 +335,14 @@ export const ExplorePage: React.FC<{ embeddedInClient?: boolean }> = ({ embedded
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F8FD] flex flex-col">
+    <div className="min-h-screen bg-[#F6F9FC] flex flex-col">
       <Navbar />
-      <div className="vyou-aura-hero border-b border-[#E6E8F4]">
+      <div className="vyou-aura-hero border-b border-[#E3EAF4]">
         <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-10">
-          <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#13112B]">Explore Verified Freelancers</h1>
-          <p className="text-sm text-[#676B84] mt-1.5 max-w-2xl">
-            Discover independent talent by interactive digital identity, admin-approved verification, skill badges, and
-            marketplace level.
+          <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#07153B]">Explore Verified Freelancers</h1>
+          <p className="text-sm text-[#5A647D] mt-1.5 max-w-2xl">
+            Discover independent specialists by interactive digital identity, admin-approved CNIC verification, skill
+            badges, and delivery level.
           </p>
         </div>
       </div>

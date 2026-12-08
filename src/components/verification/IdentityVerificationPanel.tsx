@@ -137,10 +137,12 @@ export const IdentityVerificationPanel: React.FC<{
       });
       setFileIds((prev) => ({ ...prev, [slot.key]: result.fileId }));
       setPreviews((prev) => ({ ...prev, [slot.key]: localObjUrl }));
-      toast(`${slot.title} uploaded securely to private storage.`);
+      setProgress((prev) => ({ ...prev, [slot.key]: 100 }));
+      toast(`${slot.title} uploaded securely.`);
     } catch (err: any) {
       URL.revokeObjectURL(localObjUrl);
       const msg = err?.message || `Failed to upload ${slot.title}`;
+      setProgress((prev) => ({ ...prev, [slot.key]: 0 }));
       setSlotErrors((prev) => ({ ...prev, [slot.key]: msg }));
       toast(msg, 'error');
     } finally {
