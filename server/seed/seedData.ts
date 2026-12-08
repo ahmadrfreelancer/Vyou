@@ -1,8 +1,8 @@
 import bcrypt from 'bcryptjs';
-import { db } from '../db/store';
-import { ASSESSMENT_CATEGORIES_SEED, SEVENTY_ASSESSMENT_QUESTIONS } from './assessmentQuestions';
-import { AVATAR_PRESETS } from '../../src/components/avatar/avatarPresets';
-import { DEFAULT_LEVEL_CONFIGS, DEFAULT_SCORING_THRESHOLDS } from '../services/marketplaceRules';
+import { db } from '../db/store.js';
+import { ASSESSMENT_CATEGORIES_SEED, SEVENTY_ASSESSMENT_QUESTIONS } from './assessmentQuestions.js';
+import { AVATAR_PRESETS } from '../../src/components/avatar/avatarPresets.js';
+import { DEFAULT_LEVEL_CONFIGS, DEFAULT_SCORING_THRESHOLDS } from '../services/marketplaceRules.js';
 
 let seedInFlight: Promise<{ seeded: boolean }> | null = null;
 

@@ -2,9 +2,9 @@ import 'dotenv/config';
 import path from 'node:path';
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
-import { createApp } from './server/app';
-import { connectDatabase } from './server/db/store';
-import { ensureSeeded } from './server/seed/seedData';
+import { createApp } from './server/app.js';
+import { connectDatabase } from './server/db/store.js';
+import { ensureSeeded } from './server/seed/seedData.js';
 
 async function startServer() {
   const port = Number(process.env.PORT || 3000);

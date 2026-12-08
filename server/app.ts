@@ -4,12 +4,12 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
-import { isMongoMode } from './db/store';
-import { getAllowedOriginHosts, verifyOriginOnMutation } from './middleware/auth';
-import adminRoutes from './routes/adminRoutes';
-import authRoutes from './routes/authRoutes';
-import marketplaceRoutes from './routes/marketplaceRoutes';
-import workflowRoutes from './routes/workflowRoutes';
+import { isMongoMode } from './db/store.js';
+import { getAllowedOriginHosts, verifyOriginOnMutation } from './middleware/auth.js';
+import adminRoutes from './routes/adminRoutes.js';
+import authRoutes from './routes/authRoutes.js';
+import marketplaceRoutes from './routes/marketplaceRoutes.js';
+import workflowRoutes from './routes/workflowRoutes.js';
 
 export function createApp() {
   const app = express();

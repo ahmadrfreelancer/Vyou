@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { NextFunction, Request, Response } from 'express';
-import { db } from '../db/store';
+import { db } from '../db/store.js';
 
 const DEV_EPHEMERAL_SECRET = crypto.randomBytes(32).toString('hex');
 

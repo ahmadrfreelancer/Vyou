@@ -1,4 +1,4 @@
-import { AvatarConfig } from './avatarOptions';
+import { AvatarConfig } from './avatarOptions.js';
 
 export interface AvatarPreset {
   id: string;

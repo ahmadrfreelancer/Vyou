@@ -1,8 +1,8 @@
 import express from 'express';
 import { z } from 'zod';
-import { db } from '../db/store';
-import { AuthenticatedRequest, authenticate, requireRole } from '../middleware/auth';
-import { notifyUser, recalculateFreelancerMetrics } from '../services/reputationService';
+import { db } from '../db/store.js';
+import { AuthenticatedRequest, authenticate, requireRole } from '../middleware/auth.js';
+import { notifyUser, recalculateFreelancerMetrics } from '../services/reputationService.js';
 
 const router = express.Router();
 

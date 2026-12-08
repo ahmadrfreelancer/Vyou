@@ -14,7 +14,7 @@ import {
   MOUTH_STYLES,
   NOSE_STYLES,
   SKIN_TONES,
-} from './avatarOptions';
+} from './avatarOptions.js';
 
 const isValidOption = <T extends readonly { id: string }[]>(list: T, value: unknown): value is T[number]['id'] =>
   typeof value === 'string' && list.some((item) => item.id === value);

@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
-import { db } from '../db/store';
+import { db } from '../db/store.js';
 import {
   AuthenticatedRequest,
   authenticate,
@@ -11,8 +11,8 @@ import {
   optionalAuthenticate,
   setAuthCookie,
   signAuthToken,
-} from '../middleware/auth';
-import { DEFAULT_AVATAR_CONFIG } from '../../src/components/avatar/avatarOptions';
+} from '../middleware/auth.js';
+import { DEFAULT_AVATAR_CONFIG } from '../../src/components/avatar/avatarOptions.js';
 
 const router = express.Router();
 

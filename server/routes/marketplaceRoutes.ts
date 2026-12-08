@@ -5,16 +5,16 @@ import express from 'express';
 import multer from 'multer';
 import { put, del } from '@vercel/blob';
 import { z } from 'zod';
-import { db } from '../db/store';
-import { AuthenticatedRequest, authenticate, optionalAuthenticate, requireRole } from '../middleware/auth';
-import { validateAvatarConfigStrict } from '../../src/components/avatar/avatarValidation';
+import { db } from '../db/store.js';
+import { AuthenticatedRequest, authenticate, optionalAuthenticate, requireRole } from '../middleware/auth.js';
+import { validateAvatarConfigStrict } from '../../src/components/avatar/avatarValidation.js';
 import {
   DEFAULT_SCORING_THRESHOLDS,
   PORTFOLIO_POLICY,
   evaluateAssessmentAttempt,
   validatePortfolioUpload,
-} from '../services/marketplaceRules';
-import { notifyUser, recalculateFreelancerMetrics } from '../services/reputationService';
+} from '../services/marketplaceRules.js';
+import { notifyUser, recalculateFreelancerMetrics } from '../services/reputationService.js';
 
 const router = express.Router();
 

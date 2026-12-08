@@ -5,7 +5,7 @@ import {
   evaluateAssessmentAttempt,
   evaluateFreelancerLevel,
   validatePortfolioUpload,
-} from './marketplaceRules';
+} from './marketplaceRules.js';
 
 test('evaluateAssessmentAttempt scores accurately across all badge tiers', () => {
   const bank = Array.from({ length: 10 }, (_, idx) => ({

@@ -15,9 +15,9 @@ import {
   MOUTH_STYLES,
   NOSE_STYLES,
   SKIN_TONES,
-} from './avatarOptions';
-import { sanitizeAvatarConfig, validateAvatarConfigStrict, randomizeAvatarConfig } from './avatarValidation';
-import { AVATAR_PRESETS } from './avatarPresets';
+} from './avatarOptions.js';
+import { sanitizeAvatarConfig, validateAvatarConfigStrict, randomizeAvatarConfig } from './avatarValidation.js';
+import { AVATAR_PRESETS } from './avatarPresets.js';
 
 test('avatar library meets required option counts', () => {
   assert.equal(FACE_SHAPES.length, 7);

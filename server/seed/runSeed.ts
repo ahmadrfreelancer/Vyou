@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import mongoose from 'mongoose';
-import { connectDatabase, isMongoMode } from '../db/store';
-import { ensureSeeded } from './seedData';
+import { connectDatabase, isMongoMode } from '../db/store.js';
+import { ensureSeeded } from './seedData.js';
 
 async function main() {
   try {

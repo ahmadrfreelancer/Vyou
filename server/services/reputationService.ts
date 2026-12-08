@@ -1,5 +1,5 @@
-import { db } from '../db/store';
-import { calculateAverageRating, evaluateFreelancerLevel } from './marketplaceRules';
+import { db } from '../db/store.js';
+import { calculateAverageRating, evaluateFreelancerLevel } from './marketplaceRules.js';
 
 export async function notifyUser(
   userId: string,

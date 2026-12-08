@@ -1,6 +1,6 @@
 import express from 'express';
-import { createApp } from '../server/app';
-import { connectDatabase } from '../server/db/store';
+import { createApp } from '../server/app.js';
+import { connectDatabase } from '../server/db/store.js';
 
 const apiApp = createApp();
 const serverlessApp = express();
